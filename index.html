@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Barrigudinha"><meta name="theme-color" content="#FEEAE3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
-<style>html,body{margin:0;height:100%;background:#FEEAE3;overflow:hidden}iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0}#c{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:700 15px system-ui,sans-serif;color:#264BA3}#c img{width:96px;border-radius:22px}</style>
-</head><body><div id="c"><img src="icone-192.png" alt=""><span id="t">Abrindo…</span></div>
+<style>html,body{margin:0;height:100%;background:#FEEAE3;overflow:hidden}iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0}#c{position:fixed;inset:0;font:700 15px system-ui,sans-serif;color:#264BA3}#c{padding:calc(env(safe-area-inset-top,0px) + 12px) 12px;background:#FFF6F3;overflow:hidden}#c .h{display:flex;align-items:center;gap:10px;margin-bottom:12px}#c img{width:40px;border-radius:10px}#c .s{border-radius:14px;margin-bottom:12px;background:#EFDCD7;animation:p 1.1s ease-in-out infinite alternate}#c .g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@keyframes p{to{opacity:.45}}iframe{opacity:0;transition:opacity .2s}</style>
+</head><body><div id="c"><div class="h"><img src="icone-192.png" alt=""><span id="t">Abrindo o painel…</span></div><div class="s" style="height:46px"></div><div class="g"><div class="s" style="height:90px"></div><div class="s" style="height:90px"></div><div class="s" style="height:90px"></div><div class="s" style="height:90px"></div></div><div class="s" style="height:240px"></div></div>
 <script>
 /* o endereço do painel vem depois do # do link; esta página não guarda nenhum dado nem o endereço */
 (function(){
  var id=(location.hash||'').slice(1),ok=/^[A-Za-z0-9_-]{40,120}$/.test(id);
  if(!ok){document.getElementById('t').textContent='Link incompleto. Peça o link de novo.';return}
- var f=document.createElement('iframe');f.src='https://script.google.com/macros/s/'+id+'/exec';f.allow='clipboard-write; fullscreen';f.title='Painel Barrigudinha';document.body.appendChild(f);
+ var f=document.createElement('iframe');f.src='https://script.google.com/macros/s/'+id+'/exec';f.allow='clipboard-write; fullscreen';f.title='Painel Barrigudinha';var v=function(){f.style.opacity=1};f.onload=v;setTimeout(v,9000);document.body.appendChild(f);
  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(!ios){var b=location.href.split('#')[0].replace(/[^/]*$/,''),m={name:'Barrigudinha',short_name:'Barrigudinha',display:'standalone',background_color:'#FEEAE3',theme_color:'#FEEAE3',scope:b,start_url:b+'#'+id,id:b,icons:[{src:b+'icone-192.png',sizes:'192x192',type:'image/png'},{src:b+'icone-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]},l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)}
 })();
