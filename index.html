@@ -20,6 +20,11 @@ function abre(h){var u=function(x){return Uint8Array.from(atob(x),function(c){re
  (h.length===12?abre(h):Promise.resolve(h)).then(inicia,function(){inicia('')});
  function inicia(id){
  var ok=/^[A-Za-z0-9_-]{40,120}$/.test(id);
+ var novo=function(){location.replace('app.html'+location.search+location.hash)};
+ if(ok&&h.length===12){
+  try{localStorage.setItem('barr_ex',id);if(localStorage.getItem('barr_api')==='1')return novo()}catch(e){}
+  fetch('https://script.google.com/macros/s/'+id+'/exec',{method:'POST',body:'{"f":"ping"}',credentials:'omit',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.r==='bx2'){try{localStorage.setItem('barr_api','1')}catch(e){return}novo()}}).catch(function(){})
+ }
  if(!ok){document.getElementById('t').textContent='Link incompleto. Peça o link de novo.';return}
  var f=document.createElement('iframe');f.src='https://script.google.com/macros/s/'+id+'/exec';f.allow='clipboard-write; fullscreen';f.title='Painel Barrigudinha';var v=function(){f.style.opacity=1};f.onload=v;setTimeout(v,9000);document.body.appendChild(f);
  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
