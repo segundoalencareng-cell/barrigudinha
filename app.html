@@ -14,10 +14,11 @@ var EX=(function(){var h=(location.hash||'').slice(1),ok=function(i){return /^[A
  if(ok(g))return Promise.resolve(g);
  var p=(h.length===12?abre(h):Promise.resolve(h)).then(guarda);p.catch(volta);return p})();
 var SHIM=(function(){
- var LE={exLer:1,exDocGet:1,exColGet:1},fila=[],t=0;
+ var LE={exLer:1,exDocGet:1,exColGet:1};
  function post(corpo){return EX.then(function(id){return fetch('https://script.google.com/macros/s/'+id+'/exec',{method:'POST',body:JSON.stringify(corpo),credentials:'omit',redirect:'follow',cache:'no-store'})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err);return j.r})}
- function solta(){var l=fila;fila=[];t=0;post({l:l.map(function(c){return[c.f,c.a]})}).then(function(rs){l.forEach(function(c,i){var x=rs[i]||{};x.ok?c.s(x.r):c.e(new Error(x.err))})},function(err){l.forEach(function(c){c.e(err)})})}
- function chama(f,a,s,e){if(f==='exDocSet'&&/^snap\//.test(a[1])){setTimeout(function(){s(true)},0);return}if(LE[f]){fila.push({f:f,a:a,s:s,e:e});if(!t)t=setTimeout(solta,60)}else post({f:f,a:a}).then(s,e)}
+ /* cada leitura vai num pedido próprio, todas ao mesmo tempo (juntas, o Google faria uma atrás da outra) */
+ function chama(f,a,s,e){if(f==='exDocSet'&&/^snap\//.test(a[1])){setTimeout(function(){s(true)},0);return}
+  post({f:f,a:a}).then(s,function(x){if(!LE[f]||/SEM_ACESSO/.test(x.message))return e(x);setTimeout(function(){post({f:f,a:a}).then(s,e)},1500)})}
  function corre(s,e){var o={withSuccessHandler:function(x){return corre(x,e)},withFailureHandler:function(x){return corre(s,x)}};
   ['exLer','exDocGet','exDocSet','exDocDel','exColGet','exCadastrar','exEntrar','exSessao','exSair','exPessoas','exLiberar','exRemover'].forEach(function(f){o[f]=function(){chama(f,[].slice.call(arguments),s||function(){},e||function(){})}});return o}
  return corre()})();
@@ -1971,4 +1972,4 @@ function boot(){
 }
 window.recarrega=boot;
 (window.ACESSO||Promise.resolve()).then(boot);
-</script></body></html>
+</script></body></html><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>

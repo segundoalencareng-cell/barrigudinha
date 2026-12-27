@@ -31,4 +31,5 @@ function abre(h){var u=function(x){return Uint8Array.from(atob(x),function(c){re
  if(!ios){var b=location.href.split('#')[0].replace(/[^/]*$/,''),m={name:'Barrigudinha',short_name:'Barrigudinha',display:'standalone',background_color:'#FEEAE3',theme_color:'#FEEAE3',scope:b,start_url:b+'#'+h,id:b,icons:[{src:b+'icone-192.png',sizes:'192x192',type:'image/png'},{src:b+'icone-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]},l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)}
  }
 })();
-</script></body></html>
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script></body></html>
