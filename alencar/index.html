@@ -12,12 +12,17 @@
 <a id="a" hidden>Abrir o painel</a>
 <script>
 /* o endereço do painel vem depois do # do link; esta página não guarda nenhum dado nem o endereço.
-   1ª visita: mostra como adicionar e marca o endereço com ".a"; o atalho salvo já leva a marca e abre direto. */
+   Abre sempre direto. Só com ?instalar mostra como adicionar à tela de início, e só na 1ª vez. */
 (function(){
  var g=function(i){return document.getElementById(i)},m=/^([A-Za-z0-9_-]{16,64})(\.a)?$/.exec((location.hash||'').slice(1));
  if(!m){g('t').textContent='Link incompleto';return}
- var u='https://claude.ai/artifact/'+m[1];g('a').href=u;g('a').hidden=false;
- if(m[2]||navigator.standalone){g('t').textContent='Abrindo…';location.replace(u);return}
- g('d').hidden=false;history.replaceState(null,'','#'+m[1]+'.a');
+ var u='https://claude.ai/artifact/'+m[1],q=location.search,k='inst'+q,ja=false,app=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ g('a').href=u;
+ try{ja=!!localStorage.getItem(k)}catch(e){}
+ if(/^\?instalar/.test(q)&&!app&&!ja){
+  try{localStorage.setItem(k,'1')}catch(e){}
+  g('d').hidden=false;history.replaceState(null,'',location.pathname+'#'+m[1]);return}
+ g('t').textContent='Abrindo…';location.replace(u);
+ setTimeout(function(){g('a').hidden=false},5000);
 })();
 </script></body></html>
