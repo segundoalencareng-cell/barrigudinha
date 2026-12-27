@@ -22,7 +22,7 @@ button.b{background:transparent;color:#1a478d}label{display:flex;gap:8px;align-i
 var API='https://script.google.com/macros/s/AKfycbzji7uo2vJeACRQmtUvwei9GaeRcBMVYVDMDD74nIWANCzmaU9mzzolqpHrk_ZW0auPjw/exec';
 var $=function(i){return document.getElementById(i)},diz=function(x){$('m').textContent=x};
 function le(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}}
-function tira(){try{localStorage.removeItem('alTok');localStorage.removeItem('alCofre');sessionStorage.removeItem('alTok')}catch(e){}}
+function tira(){try{localStorage.removeItem('alTok');localStorage.removeItem('alCofre');localStorage.removeItem('alIds');sessionStorage.removeItem('alTok')}catch(e){}}
 function api(f,a,n){n=n||0;return fetch(API,{method:'POST',body:JSON.stringify({f:f,a:a}),credentials:'omit',redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(!j.ok){var x=new Error(j.err);x.final=1;throw x}if(j.r==='Painel Alencar no ar.')throw new Error('resposta inesperada do Google');return j.r
  }).catch(function(x){if(x.final||n>=2||f==='cadastrar')throw x;return new Promise(function(ok){setTimeout(ok,900*(n+1))}).then(function(){return api(f,a,n+1)})})}
