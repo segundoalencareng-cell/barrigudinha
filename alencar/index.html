@@ -1,26 +1,40 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Alencar</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta name="apple-mobile-web-app-title" content="Alencar"><meta name="theme-color" content="#1a478d">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
-<style>html,body{margin:0;min-height:100%;background:#1a478d}body{display:grid;place-content:center;justify-items:center;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:24px;gap:16px;text-align:center;font:500 16px/1.45 system-ui,-apple-system,sans-serif;color:#fff}img{width:112px;border-radius:25px;box-shadow:0 10px 30px rgba(0,0,0,.35)}h1{margin:0;font-size:22px}ol{margin:0;padding-left:22px;max-width:300px;text-align:left}li{margin:0 0 10px}a{display:inline-block;background:#fff200;color:#12326a;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:12px}[hidden]{display:none}</style>
-</head><body>
-<img src="icone-192.png" alt=""><h1 id="t">Painel Alencar</h1>
-<ol id="d" hidden><li>Esta página precisa estar no <b>Safari</b>. Se abriu dentro de outro app, toque na bússola.</li><li>Toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.</li><li>Toque no botão abaixo e entre na sua conta do Claude, só na primeira vez.</li></ol>
-<a id="a" hidden>Abrir o painel</a>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alencar</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1a478d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alencar">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">
+<style>body{margin:0;background:#f4f6fb;color:#0f2447;font:600 15px system-ui,-apple-system,sans-serif}
+main{max-width:320px;margin:0 auto;padding:14vh 22px 30px;text-align:center}img{width:84px;height:84px;border-radius:20px}
+p{color:#5d6b86;margin:16px 0}form{display:flex;flex-direction:column;gap:12px}
+input{font:600 16px system-ui;padding:14px;border:1px solid #d9dee8;border-radius:12px;background:#fff;color:#0f2447}
+button{font:800 15px system-ui;padding:14px;border-radius:12px;border:1px solid #1a478d;background:#1a478d;color:#fff}
+button.b{background:transparent;color:#1a478d}button:disabled{opacity:.5}[hidden]{display:none!important}</style></head>
+<body><main><img src="icone-192.png" alt="Alencar"><p id="m">Abrindo…</p>
+<form id="f" method="post" action="#" autocomplete="on" hidden>
+<input id="n" name="username" placeholder="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off">
+<input id="s" name="password" type="password" placeholder="Senha (6 ou mais)" autocomplete="current-password">
+<button id="e" type="submit">Entrar</button><button id="c" type="button" class="b">Cadastrar</button></form></main>
 <script>
-/* o endereço do painel vem depois do # do link; esta página não guarda nenhum dado nem o endereço.
-   Abre sempre direto. Só com ?instalar mostra como adicionar à tela de início. */
 (function(){
- var g=function(i){return document.getElementById(i)},m=/^([A-Za-z0-9_-]{16,64})(\.a)?$/.exec((location.hash||'').slice(1));
- if(!m){g('t').textContent='Link incompleto';return}
- var u='https://claude.ai/artifact/'+m[1],q=location.search,app=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
- g('a').href=u;
- if(/^\?instalar/.test(q)&&!app){
-  g('d').hidden=false;g('a').hidden=false;history.replaceState(null,'',location.pathname+'#'+m[1]);return}
- g('t').textContent='Abrindo…';location.replace(u);
- setTimeout(function(){g('a').hidden=false},5000);
+var API='https://script.google.com/macros/s/AKfycbzji7uo2vJeACRQmtUvwei9GaeRcBMVYVDMDD74nIWANCzmaU9mzzolqpHrk_ZW0auPjw/exec';
+var $=function(i){return document.getElementById(i)},diz=function(x){$('m').textContent=x};
+function tok(){try{return localStorage.getItem('alTok')}catch(e){return null}}
+function api(f,a){return fetch(API,{method:'POST',body:JSON.stringify({f:f,a:a}),credentials:'omit',redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err);return j.r})}
+function bin(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function login(msg){diz(msg||'Entre com usuário e senha. Primeira vez? Preencha e toque em Cadastrar.');$('f').hidden=false;$('e').disabled=$('c').disabled=false}
+function abre(t){diz('Abrindo…');$('f').hidden=true;
+ Promise.all([api('abrir',[t]),fetch('app.bin',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Painel não encontrado.');return r.arrayBuffer()})]).then(function(x){
+  var d=new Uint8Array(x[1]);
+  return crypto.subtle.importKey('raw',bin(x[0].chave),'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))}).then(function(p){
+   var v=function(o){return JSON.stringify(o).replace(/</g,'\\u003c')};
+   var ini='<script>window.__API='+v(API)+';window.__TOK='+v(t)+';window.__NOMES='+v(x[0].nomes)+';<\/script>';
+   var h=new TextDecoder().decode(p).replace('<!--INICIO-->',function(){return ini});
+   document.open();document.write(h);document.close()})
+ }).catch(function(e){if(e.message==='SAIU'){try{localStorage.removeItem('alTok')}catch(x){}login()}else{diz('Não abriu: '+e.message);setTimeout(function(){login('Não abriu: '+e.message)},1500)}})}
+function vai(f){var n=$('n').value.trim(),s=$('s').value;if(n.length<2)return diz('Escreva o usuário.');if(s.length<6)return diz('A senha precisa de 6 ou mais caracteres.');
+ diz('Aguarde…');$('e').disabled=$('c').disabled=true;
+ api(f,[n,s]).then(function(r){try{localStorage.setItem('alTok',r.token)}catch(e){}abre(r.token)},function(e){login(e.message)})}
+$('f').onsubmit=function(ev){ev.preventDefault();vai('entrar')};$('c').onclick=function(){vai('cadastrar')};
+if(tok())abre(tok());else login();
 })();
 </script></body></html>
