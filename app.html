@@ -373,13 +373,13 @@ function metaAno(y){const pl=planOf(y),b=baseY(y);if(pl.mv>0)return pl.mv;if(pl.
 function metaMes(y,m){const pl=planOf(y),v=VRPm()[y+'-'+p2(m+1)];if(pl.auto&&v&&vrpAno(y))return v;const ma=metaAno(y),b=YT[y-1],pm=(MT[(y-1)+'-'+p2(m+1)]||{r:0}).r;return ma&&b&&pm?ma*pm/b:null}
 const ymk=(y,m)=>y+'-'+p2(m+1);
 const sumAno=(y,fn)=>{let s=0;for(let m=0;m<12;m++)s+=fn(ymk(y,m));return s};
-const S={lim:{},ym:false,cal:null,tab:'venda',f:{y:[],m:[],f:[],p:[]},fe:{y:[],m:[],f:[],p:[]},lv:'dia',nav:{y:2026,m:0,d:1},hb:null,eBand:null,dd:null,pq:'',desde:DESDE_PADRAO,
+const S={lim:{},ym:false,cal:null,tab:'fin',f:{y:[],m:[],f:[],p:[]},fe:{y:[],m:[],f:[],p:[]},lv:'dia',nav:{y:2026,m:0,d:1},hb:null,eBand:null,dd:null,pq:'',desde:DESDE_PADRAO,
  rk:'vend',rkMais:false,rkP:1,rkdd:false,vnd:null,mgm:null,mgv:null,xm:null,drill:{g:[],f:[],p:[]},
  erk:'forn',eMais:false,edrill:{g:[],f:[],p:[]},eMod:'prod',rfo:false,rf:{prod:{g:[],dmin:'',dmax:'',qmin:'',qmax:'',cmin:'',cmax:'',emin:'',emax:''},cli:{g:[],c:[],s:[],dmin:'',dmax:'',tmin:'',tmax:'',umin:'',umax:''},ven:{g:[],qmin:'',qmax:'',rmin:'',rmax:'',mmin:'',mmax:'',pmin:'',pmax:'',emin:'',emax:''}},
  cy:'2026',cper:'ano',cMais:false,plan:{},pd:{},pst:'abertos',orders:[],busy:false,
  modal:false,gt:'upd',pmsg:'',npv:'',nyear:'2026',nsel:'',nval:'',nper:'ano',rcv:null,cnc:null,upd:false,ag:{pc:false,ult:'—',res:'—',hor:[],lig:true,nh:'08:00',msg:'',ok:false},mv:null,mvMais:false,rval:'',npv:'',
  sort:{},cdx:null,cdxMod:'dia',cdf:null,cdfMod:'mes',crk:null,pr:null};
-function iniState(){S.cf={sel:[],inv:false};S.promo='';S.pg='';S.pgv='p';S.camp=S.camp||[];S.cy=String(HY);S.nyear=String(HY);S.nav={y:HY,m:HM,d:HD};S.lv=HAS_H?'hora':'dia';S.hb=HAS_H?null:HD-1;S.f={y:[String(HY)],m:[String(HM)],f:[],p:[]};S.npv=HY+'-01-20'}
+function iniState(){fdRot();S.cf={sel:[],inv:false};S.promo='';S.pg='';S.pgv='p';S.camp=S.camp||[];S.cy=String(HY);S.nyear=String(HY);S.nav={y:HY,m:HM,d:HD};S.lv=HAS_H?'hora':'dia';S.hb=HAS_H?null:HD-1;S.f={y:[String(HY)],m:[String(HM)],f:[],p:[]};S.npv=HY+'-01-20'}
 const set=o=>{Object.assign(S,o);draw()};
 
 const chips=(l,cur,fn)=>`<div class="chips">${l.map(([k,t])=>`<button class="chip ${String(cur)===String(k)?'on':''}" onclick="${fn}('${k}')">${t}</button>`).join('')}</div>`;
@@ -1244,7 +1244,7 @@ const fT=s=>Date.parse(s+'T12:00:00Z'),fAdd=(s,n)=>new Date(fT(s)+n*864e5).toISO
 const fAddM=(q,n)=>{let y=+q.slice(0,4),m=+q.slice(5)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')};
 const fDim=q=>new Date(Date.UTC(+q.slice(0,4),+q.slice(5),0)).getUTCDate(),fYmT=q=>FMS[+q.slice(5)-1]+'/'+q.slice(2,4);
 const CT={tp:'pag',per:'7',q:'',m:'d',open:{},lim:60};
-const FX={sub:'pan',hide:{pdp:1},sel:null,lvM:null,tp:'all',tip:false,why:null,proj:true,pjb:'ano',dsp:'saz',wk:null,saldo:null,f:{y:[],m:[],f:[]},per:null,cal:null,exp:false,op:{},all:null};
+const FX={sub:'dre',hide:{pdp:1},sel:null,lvM:null,tp:'all',tip:false,why:null,proj:true,pjb:'ano',dsp:'saz',wk:null,saldo:null,f:{y:[],m:[],f:[]},per:null,cal:null,exp:false,op:{},all:null};
 function fxSet(o){Object.assign(FX,o);draw()}
 function ctSet(o){Object.assign(CT,{lim:60},o);draw()}
 function ctO(k){CT.open[k]=!CT.open[k];draw()}
@@ -1748,7 +1748,7 @@ function gxChart(o){const cols=o.cols,n=cols.length,WW=window.innerWidth||430,w=
  return `<div style="position:relative;margin-top:4px"><img alt="gráfico" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" style="width:100%;height:auto;display:block"><div style="position:absolute;left:${(pl/w*100).toFixed(2)}%;right:${(pr/w*100).toFixed(2)}%;top:0;bottom:0;display:flex">${cols.map((c,i)=>`<button type="button" aria-label="${gxe(c.l)}" onclick="${o.on}(${i})"${o.hov?` onpointerenter="${o.hov}(event,${i})" onpointermove="${o.hov}(event,${i})" onpointerleave="${o.hov}(null,-1)"`:''} style="flex:1;border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none"></button>`).join('')}</div></div>`}
 
 /* ---------- DRE (regime de caixa) ---------- */
-const FD={hide:{},cfg:false,cst:'cmv',fs:1,v:'mes',g:'m',av:true,ah:false,base:'rb',open:{},min:true,lv:'m',rcb:'venda',rx:{},ys:null,mm:null,pop:false,orc:false,cmp:true,rk:null};
+const FD={hide:{},cfg:false,cst:'cmp',fs:1,v:'ano',g:'m',av:true,ah:false,base:'rb',open:{},min:true,lv:'a',rcb:'caixa',rx:{},ys:null,mm:null,pop:false,orc:false,cmp:true,rk:null};
 const FDL=[['parc','Parcelamentos de impostos',['8.01.02','8.02.05']],['dist','Distribuição de lucros',['5.06.06']],['pub','Comerciais e marketing',['7.02.06']],['imp','Impostos sobre vendas',['8.01','8.02']],['cmp','Custo das mercadorias vendidas',['8.07']],['var','Comissões de venda',['4']],['pes','Pessoal',['5.06','2.19']],['ocu','Ocupação',['5.05']],['adm','Administrativas',['5.01']],['com','Comerciais e marketing',['5.02']],['vei','Veículos, equipamentos e viagens',['5.03','5.04','5.07','5.08']],['fin','Financeiras e não operacionais',['7.01','7.02','8.03']],['inv','Investimentos',['8.06','2.92']],['emp','Empréstimos',['2.05','9.02.09']],['out','Outras saídas',['']]];
 const fdCd=c=>String(c).replace(/^0*/,'').padStart(5,'0');
 function fdCls(cod){const c=D.FIN.PCm[fdCd(cod)],k=c?c.k:'';for(let i=0;i<FDL.length;i++){const ps=FDL[i][2];for(let j=0;j<ps.length;j++){const p=ps[j];if(p===''||k==p||k.indexOf(p+'.')==0)return FDL[i][0]=='pub'?'com':FDL[i][0]}}return 'out'}
@@ -1868,7 +1868,7 @@ function foAutoK(k){foGrava();FO.sk=null;if(k==='rb'){foRecT(foRB(foBase()));ret
  if(FODRV[k]=='rec'){const P=foPlan(),md=FO.mk[k];delete FO.mk[k];const t0=x=>(P.b.tot[x]||0)*(1+FO.g/100);if(!FOREC.some(x=>FO.mk[x]))FOREC.forEach(x=>{delete FO.ov[x]});else if(md=='p'){const rb=FOREC.reduce((q,x)=>q+P.an[x],0),fr=FOREC.filter(x=>!FO.mk[x]),rs=rb-FOREC.filter(x=>FO.mk[x]).reduce((q,x)=>q+P.an[x],0),tb=fr.reduce((q,x)=>q+t0(x),0);if(tb)fr.forEach(x=>{FO.ov[x]=t0(x)*rs/tb})}else FO.ov[k]=t0(k);foMud();return}
  foKids(k);delete FO.ov[k];delete FO.ovp[k];foMud()}
 function foObs(k){FO.obs[k]=!FO.obs[k];foFlui();const t=document.querySelector('.orct');if(t&&FO.obs[k])t.focus({preventScroll:true})}function foCom(k,v){v=v.trim();if(v)FO.com[k]=v;else delete FO.com[k];FO.obs[k]=false;foAuto();foFlui()}
-function fdOrc(on){FD.msg='';if(on){if(!FO.y)foNovo();foList();FD.orc=true;FD.open={};FD.rx={};FD.cmp=true;FD.ys=null;FD.lv='a';FD.v='ano';FD.g='m';FD.min=true;FD.av=true}else{foGrava();FO.sk=null;if(FO.dirty)foSalvar(false);FD.orc=false;FD.ys=null;FD.lv='m';FD.v='mes';FD.min=true}draw()}
+function fdOrc(on){FD.msg='';if(on){if(!FO.y)foNovo();foList();FD.orc=true;FD.open={};FD.rx={};FD.cmp=true;FD.ys=null;FD.lv='a';FD.v='ano';FD.g='m';FD.min=true;FD.av=true}else{foGrava();FO.sk=null;if(FO.dirty)foSalvar(false);FD.orc=false;FD.ys=null;FD.lv='a';FD.v='ano';FD.min=true}draw()}
 
 /* ----- tela da DRE ----- */
 function finDre(){
@@ -1900,7 +1900,7 @@ function finDre(){
  /* exportação (mesmo Excel/PDF das outras abas) */
  REP.dre={tit:'DRE · '+(FD.rcb==='caixa'?'caixa':'vendas')+' e contas a pagar',sub:resumo+(FD.orc&&FO.y?' · '+FO.nome:''),cols:[{k:'n',t:'Linha',al:'l',v:r=>r.n}].concat(cols.map((c,i)=>({k:'c'+i,t:c.t,v:r=>fK(r.v[i])}))),rows:flat,tot:null};
  /* resumo + gráfico */
- const L=cols[cols.length-1],T=L.c,per=fdPer(fdMeses()),cc=cols.filter(c=>!c.tot&&!c.orc).slice().reverse().map(c=>({t:c.t,c:c.c}));
+ const L=FD.orc?cols[cols.length-1]:cols.find(c=>c.tot)||cols.reduce((a,c)=>c.ms[c.ms.length-1]>a.ms[a.ms.length-1]?c:a),T=L.c,per=fdPer(fdMeses()),cc=cols.filter(c=>!c.tot&&!c.orc).slice().reverse().map(c=>({t:c.t,c:c.c}));
  const tile=(t,v,s,cl)=>`<div class="card k kc"><small>${t}</small><b${cl?` style="color:${cl}"`:''}>${v}</b><span>${s}</span></div>`;
  let ch='';if(cc.length){const pk=FD.pk!=null&&cc[FD.pk]?FD.pk:null,rec=cc.map(c=>c.c[bk]),sai=cc.map(c=>c.c[bk]-c.c.ger),ger=cc.map(c=>c.c.ger);
   const HD=FD.hide,lg=(k,cl,tx,bar)=>`<button class="fxl${HD[k]?' off':''}" onclick="fdHide('${k}')"><b style="${bar?'width:14px;height:3px':'width:9px;height:9px;border-radius:2px'};background:${cl}"></b>${tx}</button>`;
@@ -1942,7 +1942,7 @@ function fin(){fqApply();if(!D.FIN)return `<div class="card"><h3>Financeiro</h3>
  return `<div class="fin">${FX.sub==='dre'?finDre():finPan()}</div>`}
 
 (function(){const st=document.createElement('style');st.textContent='@media(max-width:900px){.bar{gap:6px 8px;padding:8px 0;flex-wrap:wrap}.bar .brand{order:1;flex:0 0 auto}.bar .sp{display:none}.bar .upd{display:block!important;position:static!important;right:auto!important;top:auto!important;order:2;flex:1 1 0;min-width:0;text-align:center;font-size:10.5px;line-height:1.25}.bar .upd .us{display:none}.bar .upd .ub{display:block}.bar .gear{order:3;margin:0 0 0 auto!important;position:static!important;flex:0 0 auto;right:auto!important;top:auto!important}.bar .seg{order:4;flex:1 1 100%}}';document.head.appendChild(st)})();
-function bootShell(){const t=window.__bt||'venda',nm={venda:'vendas',compra:'compras',estoque:'estoque',fin:'financeiro'}[t],sk='<div class="skl"></div>';document.getElementById('app').innerHTML=`<div class="top"><div class="wrap"><div class="bar"><div class="brand">${logo}</div><div class="seg">${[['venda','Venda'],['compra','Compra'],['estoque','Estoque'],['fin','Financeiro']].map(x=>`<button class="${t===x[0]?'on':''}" onclick="window.__bt='${x[0]}';bootShell()">${x[1]}</button>`).join('')}</div><div class="sp"></div></div></div></div><main><div class="card" style="margin-top:14px"><b style="font:600 16px Fredoka,sans-serif;color:var(--azul)">Carregando ${nm}…</b><div class="sub" style="margin-top:4px">os dados estão chegando, a tela já está pronta</div></div><div class="grid g4 kg" style="margin-top:12px">${sk}${sk}${sk}${sk}</div><div class="skl" style="height:240px;margin-top:12px"></div><div class="skl" style="height:160px;margin-top:12px"></div></main>`}
+function bootShell(){const t=window.__bt||'fin',nm={venda:'vendas',compra:'compras',estoque:'estoque',fin:'financeiro'}[t],sk='<div class="skl"></div>';document.getElementById('app').innerHTML=`<div class="top"><div class="wrap"><div class="bar"><div class="brand">${logo}</div><div class="seg">${[['venda','Venda'],['compra','Compra'],['estoque','Estoque'],['fin','Financeiro']].map(x=>`<button class="${t===x[0]?'on':''}" onclick="window.__bt='${x[0]}';bootShell()">${x[1]}</button>`).join('')}</div><div class="sp"></div></div></div></div><main><div class="card" style="margin-top:14px"><b style="font:600 16px Fredoka,sans-serif;color:var(--azul)">Carregando ${nm}…</b><div class="sub" style="margin-top:4px">os dados estão chegando, a tela já está pronta</div></div><div class="grid g4 kg" style="margin-top:12px">${sk}${sk}${sk}${sk}</div><div class="skl" style="height:240px;margin-top:12px"></div><div class="skl" style="height:160px;margin-top:12px"></div></main>`}
 function updPill(on,txt){let e=document.getElementById('updpill');if(!on){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='updpill';e.style.cssText='position:fixed;right:10px;bottom:10px;z-index:80;background:#fff;color:#264BA3;border:1px solid #D3E0FA;border-radius:999px;padding:6px 12px;font:800 12px Nunito,sans-serif;box-shadow:0 6px 18px rgba(29,42,77,.18)';document.body.appendChild(e)}e.textContent=txt||'↻ atualizando dados…'}
 /* cópia no próprio aparelho: a tela abre com os últimos dados e atualiza por trás */
 const IDB=(()=>{let p=null;const lim=(f)=>new Promise(r=>{setTimeout(()=>r(),1500);try{f(r)}catch(e){r()}});
