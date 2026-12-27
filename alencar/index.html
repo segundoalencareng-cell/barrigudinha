@@ -31,6 +31,8 @@ function login(msg){diz(msg||'Entre com usuário e senha. Primeira vez? Preencha
 /* cópia do painel no aparelho: abre na hora e busca a versão nova por trás (vale na próxima abertura) */
 function guardado(){try{return caches.open('alencar-app').then(function(c){return c.match('app.bin')}).then(function(r){return r?r.arrayBuffer():null},function(){return null})}catch(e){return Promise.resolve(null)}}
 function baixa(){return fetch('app.bin',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Painel não encontrado.');var c=r.clone();try{caches.open('alencar-app').then(function(k){return k.put('app.bin',c)}).catch(function(){})}catch(e){}return r.arrayBuffer()})}
+/* se saiu versão nova, guarda e recarrega sozinho */
+function novidade(velho){fetch('app.bin',{cache:'no-cache'}).then(function(r){if(!r.ok)return;var c=r.clone();return r.arrayBuffer().then(function(n){var a=new Uint8Array(velho),b=new Uint8Array(n),igual=a.length===b.length;for(var i=0;igual&&i<12;i++)igual=a[i]===b[i];if(igual)return;return caches.open('alencar-app').then(function(k){return k.put('app.bin',c)}).then(function(){location.reload()})})}).catch(function(){})}
 function monta(t,cofre,buf){var d=new Uint8Array(buf);
  return crypto.subtle.importKey('raw',bin(cofre.chave),'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))}).then(function(p){
    var v=function(o){return JSON.stringify(o).replace(/</g,'\\u003c')};
@@ -45,7 +47,7 @@ function abre(t){diz('Abrindo…');$('f').hidden=true;$('g').hidden=false;
  if(!cofre)return online(t).catch(falhou);
  guardado().then(function(buf){if(!buf)return online(t);
   return monta(t,cofre,buf).then(function(){
-   baixa().catch(function(){});
+   novidade(buf);document.addEventListener('visibilitychange',function(){if(!document.hidden)novidade(buf)});
    api('abrir',[t]).then(lembra,function(e){if(e.message==='SAIU'){tira();location.reload()}})
   },function(){return online(t)})}).catch(falhou)}
 function vai(f){var n=$('n').value.trim(),s=$('s').value;if(n.length<2)return diz('Escreva o usuário.');if(s.length<6)return diz('A senha precisa de 6 ou mais caracteres.');
