@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='be816677',ult=0;
+function ocupado(){var a=document.activeElement,s=document.getElementById('as');if(s&&s.value)return true;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return !(a.id==='an'&&!a.value);try{return !!(FO&&FO.dirty)}catch(e){return false}}
+function ver(){if(Date.now()-ult<5000)return;ult=Date.now();fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===V||new URLSearchParams(location.search).get('v')===v||ocupado())return;location.replace(location.pathname+'?v='+v+location.hash)}).catch(function(){})}
+ver();document.addEventListener('visibilitychange',function(){if(!document.hidden)ver()})})();</script><meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Barrigudinha"><meta name="theme-color" content="#FEEAE3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
 <script>/* ponte Apps Script: lê a planilha e guarda o estado pelo servidor */
@@ -14,8 +17,7 @@ var EX=(function(){var h=(location.hash||'').slice(1),ok=function(i){return /^[A
  if(ok(g))return Promise.resolve(g);
  var p=(h.length===12?abre(h):Promise.resolve(h)).then(guarda);p=p.catch(function(){volta();throw new Error('SEM_CODIGO')});p.catch(function(){});return p})();
 var jaFalou=function(){try{return localStorage.getItem('barr_api')==='1'}catch(e){return false}},marca=function(){try{localStorage.setItem('barr_api','1')}catch(e){}};
-function antigo(){if(jaFalou()||document.getElementById('velho'))return;EX.then(function(id){if(document.getElementById('velho'))return;var f=document.createElement('iframe');f.id='velho';f.title='Painel Barrigudinha';f.src='https://script.google.com/macros/s/'+id+'/exec';f.allow='clipboard-write; fullscreen';f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:10001;background:#FFF6F3';(document.body||document.documentElement).appendChild(f)},function(){})}
-if(!jaFalou())EX.then(function(id){fetch('https://script.google.com/macros/s/'+id+'/exec',{method:'POST',body:'{"f":"ping"}',credentials:'omit',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){j&&j.r==='bx2'?marca():antigo()}).catch(antigo)},function(){});
+function antigo(){}
 var SHIM=(function(){
  var LE={exLer:1,exDocGet:1,exColGet:1};
  function post(corpo){return EX.then(function(id){return fetch('https://script.google.com/macros/s/'+id+'/exec',{method:'POST',body:JSON.stringify(corpo),credentials:'omit',redirect:'follow',cache:'no-store'})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err);marca();return j.r},function(x){antigo();throw x})}
@@ -1981,7 +1983,7 @@ function boot(){
 }
 window.recarrega=boot;
 (window.ACESSO||Promise.resolve()).then(boot);
-</script><script>
+</script></body></html><script>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(l){l.forEach(function(r){if(new URL(r.scope).pathname===new URL('./',location.href).pathname)r.unregister()})}).catch(function(){})}catch(e){}</script><script>
 /* ===== detalhe ao tocar na DRE e aba Orçado × Realizado ===== */
 (function(){const st=document.createElement('style');st.textContent=
 '.bx{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:4px 0 2px;margin:6px 0 4px}.bx button{flex:1 0 34px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}'+
@@ -2020,7 +2022,7 @@ finRank=function(){const r=FD.rk;if(!r)return '';setTimeout(()=>{const e=documen
 
 /* ---- Orçado × Realizado ---- */
 const CP={g:'m',i:null,linha:'rb'};
-const CPL=[['rb','Receita','b'],['imp','Impostos'],['cmp','Mercadorias'],['var','Comissões'],['dop','Despesas operacionais','b'],['pes','Pessoal'],['ocu','Ocupação'],['adm','Administrativas'],['com','Comerciais'],['vei','Veículos e viagens'],['ro','Resultado operacional','s'],['oe','Entradas não operacionais'],['fin','Financeiras'],['parc','Parcelamentos'],['rlc','Resultado líquido','s'],['dist','Distribuição de lucros'],['inv','Investimentos'],['emp','Empréstimos'],['out','Outras saídas'],['ger','Sobra final','s']];
+const CPL=[['rb','Receita','b'],['imp','Impostos'],...(FODRV.tx?[['tx','Taxa do cartão']]:[]),['cmp','Mercadorias'],['var','Comissões'],['dop','Despesas operacionais','b'],['pes','Pessoal'],['ocu','Ocupação'],['adm','Administrativas'],['com','Comerciais'],['vei','Veículos e viagens'],['ro','Resultado operacional','s'],['oe','Entradas não operacionais'],['fin','Financeiras'],['parc','Parcelamentos'],['rlc','Resultado líquido','s'],['dist','Distribuição de lucros'],['inv','Investimentos'],['emp','Empréstimos'],['out','Outras saídas'],['ger','Sobra final','s']];
 const CPBOM={rb:1,oe:1,ro:1,rlc:1,ger:1};
 function cpSet(k,v){CP[k]=v;if(k==='g')CP.i=null;draw()}
 function cpOrc(id){if(FO.dirty)foSalvar(false);foAbrir(id);CP.i=null;draw()}
@@ -2048,4 +2050,4 @@ function finCmp(){foList();const volta=`<button class="cmpgo" onclick="fxSub('dr
  h+=`<div class="card"><h3 style="margin:0 0 4px">${P.t}${P.parc?'*':''}${CP.g==='a'?'':' de '+y}</h3><table class="ocx"><tr><th></th><th>Orçado</th><th>Real</th><th>%</th></tr>${CPL.map(x=>{const o=cpVal(x[0],P.o),r=P.r?cpVal(x[0],P.r):null;if(Math.abs(o)<0.5&&(r===null||Math.abs(r)<0.5))return '';return `<tr class="${x[2]?'b':''}"><td>${x[1]}</td><td>${fK(o)}</td><td>${r===null?'—':fK(r)}</td>${tdp(x[0],P.parc?cpVal(x[0],P.oa):o,r)}</tr>`}).join('')}</table><div class="sub" style="font-size:11px;margin-top:8px">% = realizado sobre o orçado. Verde: receita ou resultado batido, ou gasto dentro do previsto. Vermelho: abaixo da receita ou gasto acima.${pers.some(p=>p.parc)?' * período em andamento: o % compara só com os meses já começados.':''}</div></div>`;
  return h}
 
-</script></body></html><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</script>
