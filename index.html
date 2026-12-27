@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Barrigudinha</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Barrigudinha"><meta name="theme-color" content="#FEEAE3">
@@ -10,11 +11,19 @@
 </head><body><div id="c"><div class="h"><img src="icone-192.png" alt=""><span id="t">Abrindo o painel…</span></div><div class="s" style="height:46px"></div><div class="g"><div class="s" style="height:90px"></div><div class="s" style="height:90px"></div><div class="s" style="height:90px"></div><div class="s" style="height:90px"></div></div><div class="s" style="height:240px"></div></div>
 <script>
 /* o endereço do painel vem depois do # do link; esta página não guarda nenhum dado nem o endereço */
+/* link curto: o endereço do painel fica cifrado aqui e só o código depois do # abre */
+var CX={s:'XhTLgWSk+alMz0XPNhvHxQ==',i:'NJBJK0NLVdCIFLE3',d:'TJYI2u/ECzwzOHXLeC64ctwZ/Ufdb2JLHgMDR3ifWKYbfUOwDxm2XVEiMgpupMupvtbNUlSZJO4w8u7w1mzDj6wco9Ln+K2Jtkfv3Ya9pCi0ESWu8IGQjc9U'};
+function abre(h){var u=function(x){return Uint8Array.from(atob(x),function(c){return c.charCodeAt(0)})},E=new TextEncoder();
+ return crypto.subtle.importKey('raw',E.encode(h),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u(CX.s),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt'])}).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:u(CX.i)},k,u(CX.d))}).then(function(r){return new TextDecoder().decode(r)})}
 (function(){
- var id=(location.hash||'').slice(1),ok=/^[A-Za-z0-9_-]{40,120}$/.test(id);
+ var h=(location.hash||'').slice(1);
+ (h.length===12?abre(h):Promise.resolve(h)).then(inicia,function(){inicia('')});
+ function inicia(id){
+ var ok=/^[A-Za-z0-9_-]{40,120}$/.test(id);
  if(!ok){document.getElementById('t').textContent='Link incompleto. Peça o link de novo.';return}
  var f=document.createElement('iframe');f.src='https://script.google.com/macros/s/'+id+'/exec';f.allow='clipboard-write; fullscreen';f.title='Painel Barrigudinha';var v=function(){f.style.opacity=1};f.onload=v;setTimeout(v,9000);document.body.appendChild(f);
  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(!ios){var b=location.href.split('#')[0].replace(/[^/]*$/,''),m={name:'Barrigudinha',short_name:'Barrigudinha',display:'standalone',background_color:'#FEEAE3',theme_color:'#FEEAE3',scope:b,start_url:b+'#'+id,id:b,icons:[{src:b+'icone-192.png',sizes:'192x192',type:'image/png'},{src:b+'icone-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]},l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)}
+ if(!ios){var b=location.href.split('#')[0].replace(/[^/]*$/,''),m={name:'Barrigudinha',short_name:'Barrigudinha',display:'standalone',background_color:'#FEEAE3',theme_color:'#FEEAE3',scope:b,start_url:b+'#'+h,id:b,icons:[{src:b+'icone-192.png',sizes:'192x192',type:'image/png'},{src:b+'icone-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]},l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)}
+ }
 })();
 </script></body></html>
