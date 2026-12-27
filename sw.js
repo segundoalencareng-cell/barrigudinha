@@ -1,7 +1,7 @@
 /* guarda a tela no aparelho: abre na hora e busca a versão nova por trás (vale na próxima abertura) */
-const C='barr-tela-1',ARQ=['./','app.html','marca.png','nome.png','icone-192.png','favicon.png'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(ARQ)).catch(()=>{}))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+const C='barr-tela-2',ARQ=['./','app.html','marca.png','nome.png','icone-192.png','favicon.png'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(ARQ.map(a=>new Request(a,{cache:'reload'})))).catch(()=>{}))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url),raiz=new URL('./',self.location).pathname;
  if(r.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(raiz))return;

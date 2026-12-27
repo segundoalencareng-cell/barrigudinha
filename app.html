@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Barrigudinha"><meta name="theme-color" content="#FEEAE3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
 <script>/* ponte Apps Script: lê a planilha e guarda o estado pelo servidor */
@@ -9,7 +9,7 @@ function abre(h){var u=function(x){return Uint8Array.from(atob(x),function(c){re
  return crypto.subtle.importKey('raw',E.encode(h),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u(CX.s),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt'])}).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:u(CX.i)},k,u(CX.d))}).then(function(r){return new TextDecoder().decode(r)})}
 
 var EX=(function(){var h=(location.hash||'').slice(1),ok=function(i){return /^[A-Za-z0-9_-]{40,120}$/.test(i)},g='';try{g=localStorage.getItem('barr_ex')||''}catch(e){}
- var volta=function(){try{localStorage.removeItem('barr_api')}catch(e){}location.replace('./'+location.search+location.hash)};
+ var volta=function(){setTimeout(function(){var m=document.getElementById('am');(m||document.body).textContent='Link incompleto. Abra pelo link completo que você recebeu.'},50)};
  var guarda=function(i){if(!ok(i))throw 0;try{localStorage.setItem('barr_ex',i)}catch(e){}return i};
  if(ok(g))return Promise.resolve(g);
  var p=(h.length===12?abre(h):Promise.resolve(h)).then(guarda);p.catch(volta);return p})();
@@ -31,8 +31,8 @@ if(SEG)acesso();
 function acesso(){
  var solta,caixa=null;window.ACESSO=new Promise(function(r){solta=r});
  var el=function(h){var d=document.createElement('div');d.innerHTML=h;return d.firstChild},pronto=function(f){document.body?f():document.addEventListener('DOMContentLoaded',f)};
- var B='height:46px;border-radius:12px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;width:100%;',BA=B+'border:0;background:#264BA3;color:#fff',BB=B+'border:2px solid #264BA3;background:#fff;color:#264BA3',I='width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:2px solid #F1E3DF;padding:0 12px;font:700 16px Nunito,system-ui,sans-serif;background:#fff;color:#1D2A4D';
- function tela(h,fundo){fecha();caixa=el('<div id="acs" style="position:fixed;inset:0;z-index:10000;background:'+(fundo||'#FFF6F3')+';display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:64px 20px 20px;font-family:Nunito,system-ui,sans-serif;color:#1D2A4D"><div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">'+h+'</div></div>');document.body.appendChild(caixa)}
+ var B='box-sizing:border-box;height:46px;border-radius:12px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer;width:100%;',BA=B+'border:0;background:#264BA3;color:#fff',BB=B+'border:2px solid #264BA3;background:#fff;color:#264BA3',I='width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:2px solid #F1E3DF;padding:0 12px;font:700 16px Nunito,system-ui,sans-serif;background:#fff;color:#1D2A4D';
+ function tela(h,fundo){fecha();caixa=el('<div id="acs" style="position:fixed;inset:0;z-index:10000;background:'+(fundo||'#FFF6F3')+';display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:64px 20px 20px;font-family:Nunito,system-ui,sans-serif;color:#1D2A4D"><div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">'+h+'</div></div>');(document.body||document.documentElement).appendChild(caixa)}
  function fecha(){if(caixa){caixa.remove();caixa=null}}
  function entrou(r){poe('barr_tk',r.tok||le('barr_tk'));window.ACLOG=r;oculta(false);fecha();solta();if(window.__saiu){window.__saiu=0;window.limpaSnap&&window.limpaSnap();window.recarrega&&window.recarrega()}if(r.adm&&r.pend)aviso(r.pend)}
  function aviso(n){var a=el('<button style="position:fixed;left:10px;right:10px;bottom:52px;z-index:90;height:46px;border:0;border-radius:12px;background:#264BA3;color:#fff;font:800 14px Nunito,system-ui,sans-serif">'+(n>1?n+' pessoas pedindo acesso':'1 pessoa pedindo acesso')+' · ver</button>');a.onclick=function(){a.remove();window.abrirAcessos()};document.body.appendChild(a)}
@@ -51,7 +51,7 @@ function acesso(){
   desenha(null);if(adm)cru('exPessoas',[le('barr_tk')]).then(desenha,function(){fecha()})};
  var t=le('barr_tk'),salvo=null;try{salvo=JSON.parse(le('barr_eu')||'null')}catch(e){}
  if(t){window.ACLOG=salvo||{};solta();cru('exSessao',[t]).then(function(r){if(!r.ok)return window.__sair();window.ACLOG=r;poe('barr_eu',JSON.stringify({nome:r.nome,adm:r.adm}));if(r.adm&&r.pend)pronto(function(){aviso(r.pend)})},function(){})}
- else pronto(function(){window.__saiu=0;login()});
+ else{window.__saiu=0;login()}
  var ent=entrou;entrou=function(r){poe('barr_eu',JSON.stringify({nome:r.nome,adm:r.adm}));ent(r)}
 }
 var db={doc:function(p){return{get:function(){return run('exDocGet',p).then(function(r){return{exists:r!=null,data:function(){return JSON.parse(r)}}})},set:function(o){return run('exDocSet',p,JSON.stringify(o))},delete:function(){return run('exDocDel',p)}}},
@@ -59,7 +59,7 @@ collection:function(c){return{get:function(){return run('exColGet',c).then(funct
 var mcp={callTool:function(srv,tool,args){return run('exLer',args.range).then(function(v){return{payload:{values:v}}})}};
 window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='mcp'?mcp:null)}};})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Barrigudinha · Executivo</title><meta name="claude:search" content="A Barrigudinha: financeiro, a pagar e a receber.">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--azul:#264BA3;--azul2:#3A62C4;--azul-l:#DCE6FA;--rosa:#F79AA5;--rosa-l:#FFE3E7;--creme:#FEEAE3;--bg:#FFF6F3;--ink:#1D2A4D;--mut:#6F7794;--line:#F1E3DF;--ok:#1E8A5B;--ok-l:#DDF3E8;--am:#A8700F;--am-l:#FFF0C9;--rd:#D2394A;--rd-l:#FFE0E3}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -258,7 +258,7 @@ const D0=Date.UTC(2020,0,1);
 function dN(iso){const s=String(iso||'').slice(0,10);if(s.length<10)return 0;return Math.round((Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))-D0)/864e5)}
 const r2=x=>Math.round((+x||0)*100)/100;
 function lerApp(){const L=10;const out=[];let i=0;
- const lote=()=>Promise.all([0,1,2,3].map(k=>{const a=2+(i+k)*L;return rd('app_dados!A'+a+':A'+(a+L-1))})).then(bs=>{let fim=false;bs.forEach(b=>{b.forEach(r=>{if(r[0]!=null&&r[0]!=='')out.push(String(r[0]))});if(b.length<L)fim=true});i+=4;return fim?0:lote()});
+ const lote=()=>rd('app_dados!A2:A').then(b=>{b.forEach(r=>{if(r[0]!=null&&r[0]!=='')out.push(String(r[0]))})});
  return lote().then(()=>{if(!out.length)throw new Error('A aba app_dados está vazia. Rode o app_dados.py no computador da loja.');return JSON.parse(out.map(s=>s.charAt(0)==='~'?s.slice(1):s).join(''))})}
 function montar(){
  const T=(n,r)=>tab(n,r);
@@ -1194,7 +1194,7 @@ function draw(){syncCamp();fqApply();requestAnimationFrame(()=>{const t=document
  const fpb=document.querySelector('.fpv .fsb'),fps=fpb?[fpb.scrollTop,(fpb.querySelector('.tw')||{}).scrollLeft||0]:null,y=window.scrollY,t=S.tab,ae=document.activeElement,fid=ae&&ae.id;let ss=null;if(ae&&ae.selectionStart!=null)ss=ae.selectionStart;
  let body;try{body={venda,compra,estoque,fin}[t]()}catch(e){body=`<div class="card" style="color:var(--rd)">Erro ao montar esta tela: ${esc(e.message)}</div>`;console.error(e)}
  let ov='';try{if(S.cdx)ov=cardex();if(S.cdf)ov=cardexF();if(S.pr)ov=printBox(S.pr);if(S.modal)ov+=modalNovo();if(S.rcv)ov+=modalRcv();if(S.cnc)ov+=modalCnc();if(S.upd)ov+=modalUpd()}catch(e){console.error(e)}
- const tx=S.ag.dados_em?fmtQ(S.ag.dados_em):(D.info&&D.info.dados_ate?fmtQ(D.info.dados_ate):'—');
+ const tx=(S.ag.dados_em||D.gerado)?fmtQ(S.ag.dados_em||D.gerado):(D.info&&D.info.dados_ate?fmtQ(D.info.dados_ate):'—');
  {const HF=`<div class="top"><div class="wrap"><div class="bar"><div class="brand">${logo}</div><div class="seg">${[['venda','Venda'],['compra','Compra'],['estoque','Estoque'],['fin','Financeiro']].map(x=>`<button class="${t===x[0]?'on':''}" onclick="set({tab:'${x[0]}',dd:null,rfo:false,hb:null})">${x[1]}</button>`).join('')}</div><div class="sp"></div><div class="upd"><span class="ut">atualizado </span>${tx.split(' · ')[0]}${tx.indexOf(' · ')>0?'<span class="us"> · </span><span class="ub">'+tx.split(' · ').slice(1).join(' · ')+'</span>':''}</div><button class="gear" title="Configurações" onclick="agAbre()">⚙</button></div>${filtros()}</div></div><main>${body}</main>${ov}${S.busy?'<div class="busy">salvando…</div>':''}`;const mn=document.querySelector('#app main');if(FD._mo&&mn&&!ov){FD._mo=0;mn.innerHTML=body}else{FD._mo=0;document.getElementById('app').innerHTML=HF}}
  if(S.fs){const w=document.querySelector('.tw[data-z="'+S.fs+'"]');if(w){const id=S.fs,tt=(REP[id]&&REP[id].tit)||FSN[id]||'';document.getElementById('app').insertAdjacentHTML('beforeend',`<div class="fsv"><div class="fsh"><b>${esc(tt)}</b><span class="zb"><button class="chip zq zm" onclick="tz('${id}',-.15)">−</button><button class="chip zq zm" onclick="tz('${id}',.15)">+</button><button class="chip zq" title="Fechar" onclick="set({fs:null})">✕</button></span></div><div class="fsb">${w.outerHTML}</div></div>`)}else S.fs=null}
  if(S.fp){document.getElementById('app').insertAdjacentHTML('beforeend',fpBox());if(S.fpg)document.getElementById('app').insertAdjacentHTML('beforeend',fpGBox());const nb=document.querySelector('.fpv .fsb');if(nb&&fps){nb.scrollTop=fps[0];const w=nb.querySelector('.tw');if(w)w.scrollLeft=fps[1]}}
@@ -1964,10 +1964,10 @@ function boot(){
  setTimeout(()=>{if(!feito&&!morreu&&DJ){falta=1;fim()}},12000);
  const pede=()=>{const R=google.script.run;
   R.withSuccessHandler(js=>{let o;try{o=JSON.parse(js)}catch(e){if(feito)return falhou();morreu=true;return erro('dados inválidos')}
-    if(!feito){DJ=o;guarda(js,o);return fim()}
+    if(!feito){DJ=o;guarda(js,o);falta=1;return fim()}
     if(window.__stale){if(!velho(o))troca(js);return}fresco=true;updPill(false);troca(js)}).withFailureHandler(e=>{if(feito)return falhou();morreu=true;erro(e&&e.message||e)}).dadosV2();
-  R.withSuccessHandler(js=>{let c=null;try{c=JSON.parse(js)}catch(e){}if(c)IDB.set('cp',js);if(!feito){CP=c;return fim()}if(c){try{poeCP(c);drawBg()}catch(e){console.error(e)}}}).withFailureHandler(()=>{if(!feito)fim()}).cmpLer();
-  R.withSuccessHandler(js=>{let a=null;try{a=JSON.parse(js)}catch(e){}if(!feito){AG=a;return fim()}if(a){try{agApply(a);drawBg()}catch(e){}}}).withFailureHandler(()=>{if(!feito)fim()}).agenda()};
+  R.withSuccessHandler(js=>{let c=null;try{c=JSON.parse(js)}catch(e){}if(c)IDB.set('cp',js);if(!feito){CP=c;return}if(c){try{poeCP(c);drawBg()}catch(e){console.error(e)}}}).withFailureHandler(()=>{}).cmpLer();
+  R.withSuccessHandler(js=>{let a=null;try{a=JSON.parse(js)}catch(e){}if(!feito){AG=a;return}if(a){try{agApply(a);drawBg()}catch(e){}}}).withFailureHandler(()=>{}).agenda()};
  Promise.all([IDB.get('dj'),IDB.get('cp')]).then(([dj,cp])=>{if(dj){try{const o=JSON.parse(dj);o.hoje=new Date().toLocaleDateString('sv',{timeZone:'America/Fortaleza'});DJ=o;atual=dj;gerado=o.gerado||'';CP=cp?JSON.parse(cp):null;doCache=true;falta=1;fim()}catch(e){console.error(e);if(feito){feito=false;window.__fim=0}doCache=false;falta=3;DJ=CP=null;bootShell()}}pede()},pede)
 }
 window.recarrega=boot;
