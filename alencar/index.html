@@ -5,23 +5,21 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="Alencar"><meta name="theme-color" content="#1a478d">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
-<style>html,body{margin:0;min-height:100%;background:#1a478d}body{display:grid;place-content:center;justify-items:center;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:24px;gap:16px;text-align:center;font:500 16px/1.45 system-ui,-apple-system,sans-serif;color:#fff}img{width:112px;border-radius:25px;box-shadow:0 10px 30px rgba(0,0,0,.35)}h1{margin:0;font-size:22px}p{margin:0;max-width:300px}a{display:inline-block;background:#fff200;color:#12326a;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:12px}[hidden]{display:none}</style>
+<style>html,body{margin:0;min-height:100%;background:#1a478d}body{display:grid;place-content:center;justify-items:center;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:24px;gap:16px;text-align:center;font:500 16px/1.45 system-ui,-apple-system,sans-serif;color:#fff}img{width:112px;border-radius:25px;box-shadow:0 10px 30px rgba(0,0,0,.35)}h1{margin:0;font-size:22px}ol{margin:0;padding-left:22px;max-width:300px;text-align:left}li{margin:0 0 10px}a{display:inline-block;background:#fff200;color:#12326a;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:12px}[hidden]{display:none}</style>
 </head><body>
 <img src="icone-192.png" alt=""><h1 id="t">Painel Alencar</h1>
-<p id="d" hidden>Toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.</p>
+<ol id="d" hidden><li>Esta página precisa estar no <b>Safari</b>. Se abriu dentro de outro app, toque na bússola.</li><li>Toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.</li><li>Toque no botão abaixo e entre na sua conta do Claude, só na primeira vez.</li></ol>
 <a id="a" hidden>Abrir o painel</a>
 <script>
 /* o endereço do painel vem depois do # do link; esta página não guarda nenhum dado nem o endereço.
-   Abre sempre direto. Só com ?instalar mostra como adicionar à tela de início, e só na 1ª vez. */
+   Abre sempre direto. Só com ?instalar mostra como adicionar à tela de início. */
 (function(){
  var g=function(i){return document.getElementById(i)},m=/^([A-Za-z0-9_-]{16,64})(\.a)?$/.exec((location.hash||'').slice(1));
  if(!m){g('t').textContent='Link incompleto';return}
- var u='https://claude.ai/artifact/'+m[1],q=location.search,k='inst'+q,ja=false,app=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ var u='https://claude.ai/artifact/'+m[1],q=location.search,app=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
  g('a').href=u;
- try{ja=!!localStorage.getItem(k)}catch(e){}
- if(/^\?instalar/.test(q)&&!app&&!ja){
-  try{localStorage.setItem(k,'1')}catch(e){}
-  g('d').hidden=false;history.replaceState(null,'',location.pathname+'#'+m[1]);return}
+ if(/^\?instalar/.test(q)&&!app){
+  g('d').hidden=false;g('a').hidden=false;history.replaceState(null,'',location.pathname+'#'+m[1]);return}
  g('t').textContent='Abrindo…';location.replace(u);
  setTimeout(function(){g('a').hidden=false},5000);
 })();
