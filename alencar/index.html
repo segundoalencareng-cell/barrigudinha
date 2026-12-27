@@ -8,33 +8,53 @@ main{max-width:320px;margin:0 auto;padding:14vh 22px 30px;text-align:center}img{
 p{color:#5d6b86;margin:16px 0}form{display:flex;flex-direction:column;gap:12px}
 input{font:600 16px system-ui;padding:14px;border:1px solid #d9dee8;border-radius:12px;background:#fff;color:#0f2447}
 button{font:800 15px system-ui;padding:14px;border-radius:12px;border:1px solid #1a478d;background:#1a478d;color:#fff}
-button.b{background:transparent;color:#1a478d}button:disabled{opacity:.5}[hidden]{display:none!important}</style></head>
-<body><main><img src="icone-192.png" alt="Alencar"><p id="m">Abrindo…</p>
+button.b{background:transparent;color:#1a478d}label{display:flex;gap:8px;align-items:center;font-size:13.5px;color:#5d6b86;text-align:left}label input{width:18px;height:18px;margin:0;padding:0}
+#g{width:30px;height:30px;margin:6px auto;border-radius:50%;border:3px solid #d9dee8;border-top-color:#1a478d;animation:g .8s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+@media(prefers-color-scheme:dark){body{background:#080e1b;color:#e8edf8}input{background:#101a2e;color:#e8edf8;border-color:#26344f}button.b{color:#8fb4ff}p,label{color:#98a6c4}}button:disabled{opacity:.5}[hidden]{display:none!important}</style></head>
+<body><main><img src="icone-192.png" alt="Alencar"><p id="m">Abrindo…</p><div id="g"></div>
 <form id="f" method="post" action="#" autocomplete="on" hidden>
 <input id="n" name="username" placeholder="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off">
 <input id="s" name="password" type="password" placeholder="Senha (6 ou mais)" autocomplete="current-password">
+<label><input type="checkbox" id="v"> mostrar senha</label><label><input type="checkbox" id="k" checked> manter conectado neste aparelho</label>
 <button id="e" type="submit">Entrar</button><button id="c" type="button" class="b">Cadastrar</button></form></main>
 <script>
 (function(){
 var API='https://script.google.com/macros/s/AKfycbzji7uo2vJeACRQmtUvwei9GaeRcBMVYVDMDD74nIWANCzmaU9mzzolqpHrk_ZW0auPjw/exec';
 var $=function(i){return document.getElementById(i)},diz=function(x){$('m').textContent=x};
-function tok(){try{return localStorage.getItem('alTok')}catch(e){return null}}
-function api(f,a){return fetch(API,{method:'POST',body:JSON.stringify({f:f,a:a}),credentials:'omit',redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err);return j.r})}
+function le(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){return null}}
+function tira(){try{localStorage.removeItem('alTok');localStorage.removeItem('alCofre');sessionStorage.removeItem('alTok')}catch(e){}}
+function api(f,a,n){n=n||0;return fetch(API,{method:'POST',body:JSON.stringify({f:f,a:a}),credentials:'omit',redirect:'follow',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  if(!j.ok){var x=new Error(j.err);x.final=1;throw x}if(j.r==='Painel Alencar no ar.')throw new Error('resposta inesperada do Google');return j.r
+ }).catch(function(x){if(x.final||n>=2||f==='cadastrar')throw x;return new Promise(function(ok){setTimeout(ok,900*(n+1))}).then(function(){return api(f,a,n+1)})})}
 function bin(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-function login(msg){diz(msg||'Entre com usuário e senha. Primeira vez? Preencha e toque em Cadastrar.');$('f').hidden=false;$('e').disabled=$('c').disabled=false}
-function abre(t){diz('Abrindo…');$('f').hidden=true;
- Promise.all([api('abrir',[t]),fetch('app.bin',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Painel não encontrado.');return r.arrayBuffer()})]).then(function(x){
-  var d=new Uint8Array(x[1]);
-  return crypto.subtle.importKey('raw',bin(x[0].chave),'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))}).then(function(p){
+function login(msg){diz(msg||'Entre com usuário e senha. Primeira vez? Preencha e toque em Cadastrar.');$('g').hidden=true;$('f').hidden=false;$('e').disabled=$('c').disabled=false}
+/* cópia do painel no aparelho: abre na hora e busca a versão nova por trás (vale na próxima abertura) */
+function guardado(){try{return caches.open('alencar-app').then(function(c){return c.match('app.bin')}).then(function(r){return r?r.arrayBuffer():null},function(){return null})}catch(e){return Promise.resolve(null)}}
+function baixa(){return fetch('app.bin',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Painel não encontrado.');var c=r.clone();try{caches.open('alencar-app').then(function(k){return k.put('app.bin',c)}).catch(function(){})}catch(e){}return r.arrayBuffer()})}
+function monta(t,cofre,buf){var d=new Uint8Array(buf);
+ return crypto.subtle.importKey('raw',bin(cofre.chave),'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))}).then(function(p){
    var v=function(o){return JSON.stringify(o).replace(/</g,'\\u003c')};
-   var ini='<script>window.__API='+v(API)+';window.__TOK='+v(t)+';window.__NOMES='+v(x[0].nomes)+';<\/script>';
+   var ini='<script>window.__API='+v(API)+';window.__TOK='+v(t)+';window.__NOMES='+v(cofre.nomes)+';<\/script>';
    var h=new TextDecoder().decode(p).replace('<!--INICIO-->',function(){return ini});
-   document.open();document.write(h);document.close()})
- }).catch(function(e){if(e.message==='SAIU'){try{localStorage.removeItem('alTok')}catch(x){}login()}else{diz('Não abriu: '+e.message);setTimeout(function(){login('Não abriu: '+e.message)},1500)}})}
+   document.open();document.write(h);document.close()})}
+function lembra(c){try{if(localStorage.getItem('alTok'))localStorage.setItem('alCofre',JSON.stringify(c))}catch(e){}}
+function online(t){return Promise.all([api('abrir',[t]),baixa()]).then(function(x){lembra(x[0]);return monta(t,x[0],x[1])})}
+function falhou(e){if(e.message==='SAIU'){tira();login()}else login('Não abriu: '+e.message+' Toque em Entrar para tentar de novo.')}
+function abre(t){diz('Abrindo…');$('f').hidden=true;$('g').hidden=false;
+ var cofre=null;try{cofre=JSON.parse(localStorage.getItem('alCofre'))}catch(e){}
+ if(!cofre)return online(t).catch(falhou);
+ guardado().then(function(buf){if(!buf)return online(t);
+  return monta(t,cofre,buf).then(function(){
+   baixa().catch(function(){});
+   api('abrir',[t]).then(lembra,function(e){if(e.message==='SAIU'){tira();location.reload()}})
+  },function(){return online(t)})}).catch(falhou)}
 function vai(f){var n=$('n').value.trim(),s=$('s').value;if(n.length<2)return diz('Escreva o usuário.');if(s.length<6)return diz('A senha precisa de 6 ou mais caracteres.');
- diz('Aguarde…');$('e').disabled=$('c').disabled=true;
- api(f,[n,s]).then(function(r){try{localStorage.setItem('alTok',r.token)}catch(e){}abre(r.token)},function(e){login(e.message)})}
+ diz('Aguarde…');$('g').hidden=false;$('e').disabled=$('c').disabled=true;
+ api(f,[n,s]).then(function(r){tira();try{($('k').checked?localStorage:sessionStorage).setItem('alTok',r.token)}catch(e){}
+  try{if($('k').checked&&window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id:n,password:s,name:n})).catch(function(){})}catch(e){}
+  abre(r.token)},function(e){login(e.message)})}
+$('v').onchange=function(){$('s').type=this.checked?'text':'password'};
 $('f').onsubmit=function(ev){ev.preventDefault();vai('entrar')};$('c').onclick=function(){vai('cadastrar')};
-if(tok())abre(tok());else login();
+if(le('alTok'))abre(le('alTok'));else login();
 })();
 </script></body></html>
