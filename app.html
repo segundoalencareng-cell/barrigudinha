@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='a12d687d',ult=0;
+<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='d43354c3',ult=0;
 function ocupado(){var a=document.activeElement,s=document.getElementById('as');if(s&&s.value)return true;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return !(a.id==='an'&&!a.value);try{return !!(FO&&FO.dirty)}catch(e){return false}}
 function ver(){if(Date.now()-ult<5000)return;ult=Date.now();fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===V||new URLSearchParams(location.search).get('v')===v||ocupado())return;location.replace(location.pathname+'?v='+v+location.hash)}).catch(function(){})}
 ver();document.addEventListener('visibilitychange',function(){if(!document.hidden)ver()})})();</script><meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
@@ -177,6 +177,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .rpt .tj{margin:3px 4px 0 0}
 .rpt .c{font-weight:700;color:var(--azul)}
 .rpt.h{padding:0;font-size:11px;cursor:default}
+.dtvb{border:1px solid var(--k-lin,#dfe5f3);background:none;color:var(--azul);font:inherit;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;margin-top:7px;cursor:pointer;white-space:nowrap}
+.dtvb.on{background:var(--azul);color:var(--card,#fff);border-color:var(--azul)}
 .rpc1{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:16px}
 .rpc1 small,.rpc1 span{display:block;opacity:.7;font-size:12px}
 .rpc1 b{display:block;font-size:24px;color:var(--azul)}
@@ -385,7 +387,7 @@ function montar(){
   S.mes=a[5].map(r=>[r[0],r[1],nomeF(r[2]),r[3],r[4],r[5],r[6],r[7]]);
   S.vendas=a[6].map(r=>[r[0],vend[String(r[1])]||String(r[1]),r[2],r[3],r[4],r[5]]);
   S.dia=a[7];S.tam=a[8].map(r=>[r[0],r[1],r[2],nomeF(r[3]),r[4],r[5],r[6],r[7],r[8]]);
-  S.fcod=fcod;S.H=H;S.R=R;
+  S.fcod=fcod;S.H=H;S.R=R;S.VH=a[9].map(r=>[dN(r[0]),parseInt(r[1],10)||0,vend[String(r[2])]||String(r[2]),+r[3]||0,r2(r[4])]).filter(r=>r[0]&&r[3]>0&&r[4]>0);
   if(window.PREV_CX&&S.FIN&&S.FIN.caixa&&S.FIN.caixa[0]&&S.FIN.caixa[0].length<5){S.FIN.caixa=window.PREV_CX}
   if(window.PREV_REC&&S.FIN&&!S.FIN.receber.some(t=>t.k)){S.FIN.receber=S.FIN.receber.filter(t=>t.f==='Cartão de crédito'||!/^Crediário/.test(t.f)).concat(window.PREV_REC);S.FIN.receber.sort((x,y)=>x.v<y.v?-1:1)}
   return S})}
@@ -444,14 +446,50 @@ const YMDc=[];function ymd(n){let c=YMDc[n];if(!c){const d=new Date(Date.UTC(202
 const dnY=(y,m,d)=>Math.round((Date.UTC(y,m,d)-Date.UTC(2020,0,1))/864e5);
 const isoN=n=>{const c=ymd(n);return c[0]+'-'+p2(c[1]+1)+'-'+p2(c[2])};
 const nIso=s=>dnY(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+/* ---- data da venda: pela pré-venda (dia do balcão) ou pela nota ----
+   a nota sai às vezes no dia seguinte; aqui cada nota acha a sua pré-venda (vendedora + valor) e a venda, uma vez só, vai para o dia do balcão.
+   nota sem par certo fica na própria data. l[10] guarda sempre a data da nota. */
+/* padrão: nota (igual ao iCompany) em tudo; a pré-venda só vale na aba Venda, quando escolhida no gráfico */
+let DTV='nota',DTVE='nota',DTVM=null,DTVN=0;
+const docK=k=>String(k).replace(/^0+/,'');
+function casaPre(V,VH,VN,fixo){
+ const DOC=new Map(),dia={};
+ for(let i=0;i<V.length;i++){const l=V[i];if(l[8])continue;let o=DOC.get(l[1]);if(!o){DOC.set(l[1],o={k:docK(l[1]),n:l[10],v:0,s:VN[l[4]],p:0});(dia[o.n]=dia[o.n]||[]).push(o)}o.v+=l[6]}
+ DOC.forEach(o=>{const f=fixo[o.k];if(f&&f<=o.n&&o.n-f<8)o.p=f});
+ const C=VH.map(r=>({d:r[0],s:r[2],n:r[3],t:r[4],ok:0})).sort((a,b)=>a.n-b.n||a.d-b.d);
+ const acha=(L,n,t)=>{let it=0;L=L.slice().sort((a,b)=>b.v-a.v);const e=.02+.006*n,r=[];
+  const f=(i,n,t)=>{if(n===0)return Math.abs(t)<=e;if(++it>20000)return false;for(let j=i;j<=L.length-n;j++){if(L[j].v>t+e)continue;if(L[j].v*n<t-e)return false;r.push(L[j]);if(f(j+1,n-1,t-L[j].v))return true;r.pop()}return false};
+  return f(0,n,t)?r:null};
+ const passo=(a,b,vend,n0,n1)=>C.forEach(c=>{if(c.ok||c.n<n0||c.n>n1)return;for(let k=a;k<=b;k++){const L=(dia[c.d+k]||[]).filter(o=>(!o.p||(o.fx=fixo[o.k])===c.d&&!o.u)&&(!vend||o.s===c.s));if(L.length<c.n)continue;const r=acha(L,c.n,c.t);if(r){r.forEach(o=>{o.p=c.d;o.u=1});c.ok=1;return}}});
+ passo(0,0,1,1,1);passo(1,4,1,1,1);passo(0,0,1,2,3);passo(1,3,1,2,3);passo(0,0,1,4,9);passo(1,3,1,4,9);passo(0,0,0,1,1);passo(1,4,0,1,1);
+ return DOC}
+function dtvAp(j){const V=j.V,ult=()=>{DTVN=0;for(let i=0;i<V.length;i++)if(!V[i][8]&&V[i][10]>DTVN)DTVN=V[i][10]};
+ for(let i=0;i<V.length;i++){const l=V[i];if(l[10]==null)l[10]=l[0];else l[0]=l[10]}ult();
+ if(DTV==='nota')return V.slice().sort((a,b)=>a[0]-b[0]);
+ const nv=dtvPar(j);
+ for(let i=0;i<V.length;i++){const l=V[i];if(l[8])continue;const d=nv[docK(l[1])];if(d)l[0]=d}
+ dtvGuarda(nv);return V.slice().sort((a,b)=>a[0]-b[0])}
+function dtvPar(j){const nv={};casaPre(j.V,j.VH||[],j.VN||[],DTVM||{}).forEach(o=>{if(o.p&&o.p!==o.n)nv[o.k]=o.p});return nv}
+/* os pares achados ficam guardados: a planilha só traz as pré-vendas do ano corrente */
+function dtvGuarda(n){if(!DTVM)return;const t=Object.assign({},DTVM,n);if(Object.keys(t).length===Object.keys(DTVM).length)return;DTVM=t;foDb(db=>{if(db)db.doc('barr_cfg/prevenda').set({j:JSON.stringify(t)}).catch(()=>{})})}
+function dtvLer(){if(DTVM)return;foDb(db=>{if(!db)return;db.doc('barr_cfg/prevenda').get().then(q=>{let m={};if(q.exists)try{m=JSON.parse(q.data().j)||{}}catch(e){}DTVM=m;if(D)dtvGuarda(dtvPar(D));if(DTV==='pre'&&D){DTV='';drawBg()}}).catch(()=>{})})}
+/* antes de desenhar: acerta a data usada conforme a aba */
+function dtvSinc(){const m=S.tab==='venda'?DTVE:'nota';if(!D||m===DTV)return;DTV=m;prep(D);for(const k in CACHE)delete CACHE[k];for(const k in LUCC)delete LUCC[k];FXOC={};PRC=null;REPC=null;S.mtD=null;FDM={k:null,m:{}};FDV={k:null,m:{},ult:0};FO._p=null;FO._b=null}
+function dtvSet(m){DTVE=m;draw()}
+function dtvMes(j){if(DTV==='nota')return j;const mes=j.mes.slice(),vd=j.vendas.slice(),ym=n=>isoN(n).slice(0,7);
+ for(let i=0;i<j.V.length;i++){const l=j.V[i];if(l[0]===l[10])continue;const a=ym(l[10]),b=ym(l[0]);if(a===b)continue;const p=PR[l[2]],f=p.f==='(sem fornecedor)'?'':p.f,v=j.VN[l[4]];
+  mes.push([a,p.g,f,-l[5],-l[6],-l[7],0,0],[b,p.g,f,l[5],l[6],l[7],0,0]);vd.push([a,v,-l[6],-l[7],-l[5],0],[b,v,l[6],l[7],l[5],0])}
+ return Object.assign({},j,{mes,vendas:vd})}
 function prep(j){
  D=j;HOJEN=nIso(j.hoje);HY=+j.hoje.slice(0,4);HM=+j.hoje.slice(5,7)-1;HD=+j.hoje.slice(8,10);HOJE=D0(j.hoje);
  FC=j.fcod||{};
  PR=j.P.map((r,i)=>({i,id:r[0],d:r[1],g:j.GN[r[2]]||'(sem grupo)',f:j.FN[r[3]]||'(sem fornecedor)',custo:r[4],preco:r[5],est:r[6],vest:r[7],uc:r[8],uv:r[9]}));
  PI=new Map(PR.map(p=>[p.id,p.i]));
- V=j.V;VALL=V;CK='';K=j.K;
+ V=dtvAp(j);VALL=V;CK='';K=j.K;
+ {const un={},ud={};for(let i=0;i<V.length;i++){const l=V[i];if(l[8])continue;if(!(un[l[2]]>=l[10]))un[l[2]]=l[10];if(!(ud[l[2]]>=l[0]))ud[l[2]]=l[0]}PR.forEach(p=>{if(un[p.i]&&un[p.i]===p.uv)p.uv=ud[p.i]})}
+ j=dtvMes(j);
  {let m=1e9;for(let i=0;i<V.length;i++)if(V[i][0]<m)m=V[i][0];for(let i=0;i<K.length;i++)if(K[i][0]<m)m=K[i][0];ANO0=m<1e9?Math.max(2020,Math.min(HY,new Date(Date.UTC(2020,0,1)+m*864e5).getUTCFullYear())):2025}
-  VDS=new Map();V.forEach(l=>VDS.set(l[0],(VDS.get(l[0])||0)+l[6]));PRE=new Map();(j.R||[]).forEach(r=>{if(r[1]>0&&!((VDS.get(r[0])||0)>0))PRE.set(r[0],[r[1],r[2]])});
+  VDS=new Map();V.forEach(l=>VDS.set(l[0],(VDS.get(l[0])||0)+l[6]));PRE=new Map();if(DTV==='pre')(j.R||[]).forEach(r=>{if(r[1]>0&&r[0]>DTVN&&!((VDS.get(r[0])||0)>0))PRE.set(r[0],[r[1],r[2]])});
  HH=(j.H||[]).filter(r=>r[1]>=0&&r[1]<24);HAS_H=false;for(let i=0;i<V.length;i++){const h=V[i][9];if(h!=null&&h>=0){HAS_H=true;break}}HAGG=!HAS_H&&HH.length>0;if(HAGG)HAS_H=true;
  HL=[];if(HAS_H){let a=24,b=-1;(HAGG?HH.map(r=>[0,0,0,0,0,0,0,0,0,r[1]]):V).forEach(r=>{const h=r[9];if(h>=0){if(h<a)a=h;if(h>b)b=h}});a=Math.min(a,8);b=Math.max(b,18);for(let h=a;h<=b;h++)HL.push(h)}
  MT={};YT={};SSUP={};CSUP={};
@@ -723,7 +761,7 @@ function payDd(){const nc=S.cf.sel.length,n=(S.promo?1:0)+(S.pg?1:0)+(S.pln!=nul
 function cinv(k){S.cf.inv=k==='1';S.hb=null;draw()}
 function cfc(){S.cf={sel:[],inv:false};S.hb=null;draw()}
 function calcVals(bs,ok){const vals=new Array(bs.length).fill(0);
- if(S.lv==='hora'){const hi={};bs.forEach((b,i)=>hi[b.h]=i);const nd=bs[0]?bs[0].a:0;if(HAGG){let hs=0;HH.forEach(r=>{if(r[0]!==nd)return;const k=hi[r[1]];if(k!=null){vals[k]+=r[3];hs+=r[3]}});const own=nd===dnY(S.nav.y,S.nav.m,S.nav.d);if(own)window.__GAP=0;if(!fltOn()){const tt=(VDS.get(nd)>0?VDS.get(nd):(PRE.get(nd)||[0])[0]),gap=tt-hs;if(gap>.5){if(own)window.__GAP=gap;if(hs>0){const f=tt/hs;vals.forEach((v,k)=>{if(v>0)vals[k]=v*f})}else{let k=bs.findIndex(b=>b.h===(nd===HOJEN?HOJE.getHours():12));if(k<0)k=bs.length-1;vals[k]+=gap}}}return vals}for(let i=0;i<V.length;i++){const l=V[i];if(l[0]!==nd||!ok[l[2]])continue;const k=hi[l[9]];if(k!=null)vals[k]+=l[6]}return vals}
+ if(S.lv==='hora'){const hi={};bs.forEach((b,i)=>hi[b.h]=i);const nd=bs[0]?bs[0].a:0;if(HAGG){let hs=0;HH.forEach(r=>{if(r[0]!==nd)return;const k=hi[r[1]];if(k!=null){vals[k]+=r[3];hs+=r[3]}});const own=nd===dnY(S.nav.y,S.nav.m,S.nav.d);if(own)window.__GAP=0;if(!fltOn()){const tt=(VDS.get(nd)>0?VDS.get(nd):(PRE.get(nd)||[0])[0]),gap=tt-hs;if(gap<-.5&&hs>0&&DTV==='nota'){const f=Math.max(0,tt)/hs;vals.forEach((v,k)=>{vals[k]=v*f})}if(gap>.5){if(own)window.__GAP=gap;if(hs>0){const f=tt/hs;vals.forEach((v,k)=>{if(v>0)vals[k]=v*f})}else{let k=bs.findIndex(b=>b.h===(nd===HOJEN?HOJE.getHours():12));if(k<0)k=bs.length-1;vals[k]+=gap}}}return vals}for(let i=0;i<V.length;i++){const l=V[i];if(l[0]!==nd||!ok[l[2]])continue;const k=hi[l[9]];if(k!=null)vals[k]+=l[6]}return vals}
  const bi=new Int16Array(HOJEN+2).fill(-1);bs.forEach((b,i)=>{for(let d=b.a;d<=Math.min(b.b,HOJEN);d++)bi[d]=i});
  for(let i=0;i<V.length;i++){const l=V[i],k=bi[l[0]];if(k>=0&&ok[l[2]])vals[k]+=l[6]}if(PRE.size&&!fltOn())PRE.forEach((x,d)=>{const k=bi[d];if(k>=0)vals[k]+=x[0]});return vals}
 function daySelF(bs){const s=new Uint8Array(HOJEN+2);if(S.hb!=null&&bs[S.hb]&&perInv()){const b=bs[S.hb];for(let d=b.a;d<=Math.min(b.b,HOJEN);d++)if(!inPer(d))s[d]=1;return s}if(S.lv==='hora'){if(bs[0])s[bs[0].a]=1;return s}
@@ -765,7 +803,7 @@ function venda(){
  let h=`<div class="grid g4 kg" style="margin-bottom:16px"><div class="card k kc" style="--c:var(--k-az,#264BA3)"><small>Vendido</small><b>${vv(tot)}</b><span>${PL}</span></div><div class="card k kc" style="--c:#F79AA5"><small>Vendas</small><b>${int(n)}</b><span>${n===1?'venda':'vendas'} no período</span></div><div class="card k kc" style="--c:#E8A33D"><small>Ticket médio</small><b>${brl(n?tot/n:0)}</b><span>por venda</span></div><div class="card k kc" style="--c:#2E9E6B"><small>Lucro</small><b style="color:var(--ok)">${tot0>0?vv(tot0-cus):'—'}</b><span>${tot0>0?'margem '+pc(mg):'sem nota ainda'}${pt&&tot0>0?' · sem os '+vv(pt)+' ainda sem nota':''}</span></div></div>`;
  const T={hora:'hora',dia:'dia',wk:'semana',mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'}[S.lv];
  const CH=(S.cahL===S.lv&&S.cah)?S.cah:232,Q=S.vm&&!S.rng&&bs.length?vCmp(bs,vals,CH):null;
- h+=`<div class="grid g2" style="margin-bottom:16px;align-items:start"><div class="card chartc" style="position:relative"><div class="hd" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><div style="min-width:0"><h3>Venda</h3><div class="sub">${PL}${S.lv==='hora'&&HAGG?' · <span class="sub" title="'+(window.__GAP>.5?brl(window.__GAP)+' das vendas ainda sem hora foram rateados entre as horas':'')+'">por hora: soma de todas as vendas do dia'+(window.__GAP>.5?'*':'')+'</span>':''}${S.hnote&&!HAS_H?' · <b>vendas por hora ainda não chegaram do sistema</b>':''}</div></div><span class="row" style="flex-shrink:0;margin-left:auto;flex-wrap:nowrap;gap:2px"><button class="chip" onclick="goHoje()" style="${atHoje()?'opacity:.45;pointer-events:none':''}">Voltar para hoje</button><button title="mais detalhe (mês → semana → dia → hora)" aria-label="mais detalhe (mês → semana → dia → hora)" onclick="zin()" ${S.lv===LVf()[LVf().length-1]||(S.rng&&S.lv==='wk'&&rngDays()>130)?'disabled':''} style="border:0;background:none;color:var(--azul);font-size:26px;line-height:1;padding:0 6px;cursor:pointer;font-family:inherit;font-weight:700">‹</button><button title="agrupar (dia → semana → mês → ano)" aria-label="agrupar (dia → semana → mês → ano)" onclick="zout()" ${S.lv===LVf()[0]?'disabled':''} style="border:0;background:none;color:var(--azul);font-size:26px;line-height:1;padding:0 6px;cursor:pointer;font-family:inherit;font-weight:700">›</button></span></div>
+ h+=`<div class="grid g2" style="margin-bottom:16px;align-items:start"><div class="card chartc" style="position:relative"><div class="hd" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><div style="min-width:0"><h3>Venda</h3><div class="sub">${PL}${S.lv==='hora'&&HAGG?' · <span class="sub" title="'+(window.__GAP>.5?brl(window.__GAP)+' das vendas ainda sem hora foram rateados entre as horas':'')+'">por hora: soma de todas as vendas do dia'+(window.__GAP>.5?'*':'')+'</span>':''}${S.hnote&&!HAS_H?' · <b>vendas por hora ainda não chegaram do sistema</b>':''}</div><button class="dtvb${DTVE==='pre'?' on':''}" title="trocar a data da venda: nota ou pré-venda" onclick="dtvSet('${DTVE==='pre'?'nota':'pre'}')">${DTVE==='pre'?'Pré-venda':'Nota'} ⇄</button></div><span class="row" style="flex-shrink:0;margin-left:auto;flex-wrap:nowrap;gap:2px"><button class="chip" onclick="goHoje()" style="${atHoje()?'opacity:.45;pointer-events:none':''}">Voltar para hoje</button><button title="mais detalhe (mês → semana → dia → hora)" aria-label="mais detalhe (mês → semana → dia → hora)" onclick="zin()" ${S.lv===LVf()[LVf().length-1]||(S.rng&&S.lv==='wk'&&rngDays()>130)?'disabled':''} style="border:0;background:none;color:var(--azul);font-size:26px;line-height:1;padding:0 6px;cursor:pointer;font-family:inherit;font-weight:700">‹</button><button title="agrupar (dia → semana → mês → ano)" aria-label="agrupar (dia → semana → mês → ano)" onclick="zout()" ${S.lv===LVf()[0]?'disabled':''} style="border:0;background:none;color:var(--azul);font-size:26px;line-height:1;padding:0 6px;cursor:pointer;font-family:inherit;font-weight:700">›</button></span></div>
  <div id="chartarea" style="margin-top:14px;${Q?`position:relative;height:${CH}px;flex:none;overflow:hidden`:''}">${Q?(Q.svg.charAt(1)==='s'?Q.svg+`<div style="position:absolute;left:46px;top:0;max-width:78%;pointer-events:none;font-size:10.5px;line-height:1.25;color:var(--mut);background:var(--card);opacity:.92;padding:1px 5px;border-radius:6px">${Q.leg}</div>`:`<div style="height:34px;overflow:hidden;font-size:10.5px;line-height:1.25;color:var(--mut)">${Q.leg}<div>${Q.txt}</div></div>`+Q.svg):colsC(vals,bs.map((b,i)=>['hora','ano','sem','tri'].includes(S.lv)||(S.lv==='wk'&&bs.length<=8)?b.lab+'<br><b>'+vv(vals[i])+'</b>':(bs.length>40&&i%Math.ceil(bs.length/12)?'':b.lab)),{fn:'bar',h:190,mw:['ano','sem','tri','mes','wk'].includes(S.lv)?90:34,tips:bs.map((b,i)=>(b.tip||b.lab)+': '+vv(vals[i])),col:(v,i)=>S.hb===i?'var(--rosa)':bs[i].on?'var(--azul)':'var(--azul-l)',sep:i=>S.lv==='dia'&&bs[i].ini})}</div>
  <div style="position:absolute;right:20px;bottom:3px;display:flex;gap:10px;align-items:center;font-size:10.5px;line-height:14px;white-space:nowrap">${S.vm&&S.lv==='dia'?`<span class="sub">vs</span>${[['ano','ano passado'],['ant','mês anterior']].map(([k,t])=>`<button class="link" style="font-size:10.5px;${(S.vcm||'ano')===k?'font-weight:800;text-decoration:underline':'font-weight:600;opacity:.75'}" onclick="vcmpS('${k}')">${t}</button>`).join('')}`:''}${S.rng?'':`<button class="link" style="font-size:10.5px;opacity:${S.vm?1:.7}" onclick="cmpTgl()">${S.lv==='hora'?(S.vm?'▮ por hora':'∿ acumulado'):'⇄ comparar'+(S.vm?' ✓':'')}</button>`}</div>
  </div>`;
@@ -1568,7 +1606,7 @@ function cardexF(){
 function fsort(k){const c=S.fsc||{k:'c',d:-1};repRe({fsc:{k,d:c.k===k?-c.d:k==='n'?1:-1},fvm:0})}
 function fvis(v){repRe({fv:v,fvm:0})}
 function cfm(k){set({cdfMod:k})}
-function draw(){syncCamp();fqApply();requestAnimationFrame(()=>{const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--toph',t.offsetHeight+'px');const r0=document.querySelector('.rsk');document.documentElement.style.setProperty('--rh',(r0?r0.offsetHeight-8:0)+'px')});
+function draw(){dtvSinc();syncCamp();fqApply();requestAnimationFrame(()=>{const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--toph',t.offsetHeight+'px');const r0=document.querySelector('.rsk');document.documentElement.style.setProperty('--rh',(r0?r0.offsetHeight-8:0)+'px')});
  if(!D){return}
  const SC={};document.querySelectorAll('.tw[data-z]').forEach(w=>{if(!w.closest('.fsv')&&!w.closest('.fpv'))SC['t'+w.dataset.z]=[w.scrollLeft,w.scrollTop]});const fsb0=document.querySelector('.fsv .fsb');if(fsb0){SC.fs=[fsb0.scrollLeft,fsb0.scrollTop];const w0=fsb0.querySelector('.tw');if(w0)SC.fsw=[w0.scrollLeft,w0.scrollTop]}
  const fpb=document.querySelector('.fpv .fsb'),fps=fpb?[fpb.scrollTop,(fpb.querySelector('.tw')||{}).scrollLeft||0]:null,y=window.scrollY,t=S.tab,ae=document.activeElement,fid=ae&&ae.id;let ss=null;if(ae&&ae.selectionStart!=null)ss=ae.selectionStart;
@@ -2646,7 +2684,7 @@ function boot(){
  const velho=o=>!!(o.gerado&&gerado&&o.gerado<gerado);
  const falhou=()=>{window.__stale=0;updPill(true,'não atualizou · dados guardados')};
  const troca=js=>{let o;try{o=JSON.parse(js)}catch(e){return falhou()}if(velho(o)){return}if(js!==atual){guarda(js,o);try{prep(o)}catch(e){console.error(e);return falhou()}try{Object.keys(CACHE).forEach(k=>delete CACHE[k])}catch(e){}try{CK={}}catch(e){}try{LUCC={}}catch(e){}try{FXOC={}}catch(e){}FO._p=null;FO._b=null;google.script.run.withSuccessHandler(j=>{try{agApply(JSON.parse(j))}catch(e){}drawBg()}).withFailureHandler(()=>{drawBg()}).agenda()}};
- const fim=()=>{if(feito||--falta>0||morreu)return;feito=true;try{prep(DJ);iniState();if(window.__bt)S.tab=window.__bt;if(CP)poeCP(CP);if(AG)agApply(AG);window.__fim=1;draw();verRefresh();if(doCache||window.__stale){updPill(true);setTimeout(()=>{if(!fresco)falhou()},90000)}
+ const fim=()=>{if(feito||--falta>0||morreu)return;feito=true;try{prep(DJ);iniState();if(window.__bt)S.tab=window.__bt;if(CP)poeCP(CP);if(AG)agApply(AG);window.__fim=1;draw();dtvLer();verRefresh();if(doCache||window.__stale){updPill(true);setTimeout(()=>{if(!fresco)falhou()},90000)}
   window.__fresh=js=>{window.__stale=0;if(!js){if(doCache)falhou();else updPill(false);return}fresco=true;updPill(false);troca(js)};
   if(window.__freshQ!==undefined){const q=window.__freshQ;window.__freshQ=undefined;window.__fresh(q)}}catch(e){erro(e.message);console.error(e)}};
  setTimeout(()=>{if(!feito&&!morreu&&DJ){falta=1;fim()}},12000);
