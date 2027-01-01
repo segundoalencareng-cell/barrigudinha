@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='ee7198e0',ult=0;
+<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='cff3cbe6',ult=0;
 function ocupado(){var a=document.activeElement,s=document.getElementById('as');if(s&&s.value)return true;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return !(a.id==='an'&&!a.value);try{return !!(FO&&FO.dirty)}catch(e){return false}}
 function ver(){if(Date.now()-ult<5000)return;ult=Date.now();fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===V||new URLSearchParams(location.search).get('v')===v||ocupado())return;location.replace(location.pathname+'?v='+v+location.hash)}).catch(function(){})}
 ver();document.addEventListener('visibilitychange',function(){if(!document.hidden)ver()})})();</script><meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
@@ -71,7 +71,7 @@ var db={doc:function(p){return{get:function(){return run('exDocGet',p).then(func
 collection:function(c){return{get:function(){return run('exColGet',c).then(function(a){return{docs:a.map(function(s){return{data:function(){return JSON.parse(s)}}})}})}}}};
 var mcp={callTool:function(srv,tool,args){return run('exLer',args.range).then(function(v){return{payload:{values:v}}})}};
 window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='mcp'?mcp:null)}};})();</script><script>/* onesignal:managed v1 · avisos no celular. Só carrega quando a pessoa abre a engrenagem ou já ativou */
-(function(){var APP='0819e888-2b82-4d0d-a2f7-a18fa8e01fc6',OS=null,ini=false,falha=false,msg='';
+(function(){var APP='0819e888-2b82-4d0d-a2f7-a18fa8e01fc6',OS=null,ini=false,falha=false,msg='',ocup=false,rec=false;
 var lig=function(v){try{if(v===undefined)return localStorage.getItem('barr_ntf')==='1';v?localStorage.setItem('barr_ntf','1'):localStorage.removeItem('barr_ntf')}catch(e){return false}};
 var icone=function(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches},ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
 function pinta(){var d=document.getElementById('ntfb');if(d)d.innerHTML=dentro()}
@@ -79,7 +79,8 @@ function carrega(){if(ini||(ios&&!icone()))return;ini=true;window.OneSignalDefer
  OneSignalDeferred.push(function(o){return o.init({appId:APP,serviceWorkerPath:'barrigudinha/push/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/barrigudinha/push/'},welcomeNotification:{title:'Barrigudinha',message:'Avisos ativados neste aparelho.'},notifyButton:{enable:false}}).then(function(){OS=o;
    o.User.PushSubscription.addEventListener('change',function(){marca();pinta()});marca();pinta()}).catch(function(){falha=true;pinta()})});
  var t=document.createElement('script');t.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';t.async=true;t.onerror=function(){falha=true;ini=false;pinta()};document.head.appendChild(t)}
-function ativo(){return !!(OS&&OS.Notifications.permission&&OS.User.PushSubscription.optedIn)}
+function perm(){return window.Notification?Notification.permission:'sem suporte'}
+function ativo(){if(!OS||perm()!=='granted')return false;var p=OS.User.PushSubscription;return !!(p.id&&p.token&&(p.optedIn||rec))}
 function marca(){if(!OS)return;var a=ativo();if(a){lig(true);if(window.ACLOG&&ACLOG.nome)try{OS.User.addTag('nome',String(ACLOG.nome))}catch(e){}}}
 function dentro(){var h='<div class="lb">Notificações no celular</div>',t=function(x){return '<div class="sub" style="font-size:12px;margin-top:6px">'+x+'</div>'};
  if(ios&&!icone())return h+t('Abra pelo ícone da Barrigudinha na tela de início para ativar.');
@@ -87,10 +88,25 @@ function dentro(){var h='<div class="lb">Notificações no celular</div>',t=func
  if(!OS)return h+t('Carregando…');
  if(!OS.Notifications.isPushSupported())return h+t('Este aparelho não aceita notificações por aqui. Adicione o painel à tela de início e abra pelo ícone.');
  if(ativo())return h+'<div class="agr"><span>Ativadas neste aparelho</span><button class="btn s" onclick="ntfDes()">Desativar</button></div>';
- return h+'<button class="btn" style="width:100%" onclick="ntfAt()">Ativar notificações</button>'+(msg?t(msg):'')}
+ return h+'<button class="btn" style="width:100%" '+(ocup?'disabled':'')+' onclick="ntfAt()">'+(ocup?'Ativando…':'Ativar notificações')+'</button>'+(msg?t(msg):'')}
 window.ntfBox=function(){carrega();return '<div id="ntfb" style="margin-top:6px">'+dentro()+'</div>'};
-window.ntfAt=function(){msg='';var p=OS.User.PushSubscription.optIn();Promise.resolve(p).then(function(){if(window.Notification&&Notification.permission==='denied')msg='As notificações estão bloqueadas. Libere nos Ajustes do celular, em Notificações, Barrigudinha.';marca();pinta()},function(){msg='Não deu certo. Tente de novo.';pinta()})};
-window.ntfDes=function(){Promise.resolve(OS.User.PushSubscription.optOut()).then(function(){lig(false);pinta()})};
+var esp=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+/* o pedido ao celular sai direto do toque; o iPhone ignora pedidos que chegam depois */
+window.ntfAt=function(){if(ocup)return;if(!window.Notification){msg='Este aparelho não aceita notificações por aqui. Confira se o iPhone está atualizado (16.4 ou mais novo).';return pinta()}
+ var ped;try{ped=Notification.requestPermission()}catch(e){ped=Promise.reject(e)}
+ ocup=true;msg='';pinta();var erros=[],ce=console.error;console.error=function(){try{erros.push([].map.call(arguments,function(x){return x&&x.message||String(x)}).join(' ').slice(0,160))}catch(e){}return ce.apply(console,arguments)};
+ var fim=function(m){console.error=ce;ocup=false;msg=m||'';pinta()};
+ Promise.race([Promise.resolve(ped),esp(60000).then(function(){return 'sem resposta'})]).then(function(r){
+  if(r==='denied')return fim('As notificações estão bloqueadas. Abra Ajustes do iPhone > Notificações > Barrigudinha, permita e volte aqui.');
+  if(r!=='granted')return fim('O celular não liberou o pedido ('+r+'). Feche o painel por completo, abra pelo ícone e tente de novo.');
+  return Promise.race([Promise.resolve(OS.Notifications.requestPermission()),esp(25000)]).then(function(){return OS.User.PushSubscription.optedIn?0:Promise.race([OS.User.PushSubscription.optIn(),esp(8000)])}).then(function(){var n=0,ve=function(){var p=OS.User.PushSubscription;return p.id&&p.token?true:++n>20?false:esp(500).then(ve)};return ve()}).then(function(ok){
+   if(ok){rec=true;marca();return fim()}
+   return diag().then(function(d){fim('Permissão liberada, mas o cadastro não terminou. Me mande um print desta mensagem:<br><b>'+[d].concat(erros.slice(-2)).join(' · ').replace(/[<>&]/g,'')+'</b>')})})
+ }).catch(function(e){fim('Não deu certo. Me mande um print: <b>'+String(e&&e.message||e).slice(0,200).replace(/[<>&]/g,'')+'</b>')})};
+function diag(){var p=OS.User.PushSubscription,b='id '+(p.id?'sim':'não')+', token '+(p.token?'sim':'não')+', ativo '+(p.optedIn?'sim':'não');if(!navigator.serviceWorker)return Promise.resolve(b+', sem service worker');
+ return Promise.race([navigator.serviceWorker.getRegistration('/barrigudinha/push/').then(function(r){if(!r||r.scope.indexOf('/push/')<0)return navigator.serviceWorker.register('/barrigudinha/push/OneSignalSDKWorker.js',{scope:'/barrigudinha/push/'}).then(function(){return b+', worker só agora'},function(e){return b+', worker: '+e.message});
+  return r.pushManager?r.pushManager.getSubscription().then(function(x){return b+', worker '+(r.active?'ok':'parado')+', inscrição '+(x?'sim':'não')}):b+', sem pushManager'}),esp(6000).then(function(){return b+', worker sem resposta'})]).catch(function(e){return b+', '+e.message})}
+window.ntfDes=function(){Promise.resolve(OS.User.PushSubscription.optOut()).then(function(){rec=false;lig(false);pinta()})};
 if(lig())window.addEventListener('load',function(){setTimeout(carrega,4000)})})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Barrigudinha · Executivo</title><meta name="claude:search" content="A Barrigudinha: financeiro, a pagar e a receber.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
