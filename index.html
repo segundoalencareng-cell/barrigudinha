@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='d43354c3',ult=0;
+<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='ee7198e0',ult=0;
 function ocupado(){var a=document.activeElement,s=document.getElementById('as');if(s&&s.value)return true;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return !(a.id==='an'&&!a.value);try{return !!(FO&&FO.dirty)}catch(e){return false}}
 function ver(){if(Date.now()-ult<5000)return;ult=Date.now();fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===V||new URLSearchParams(location.search).get('v')===v||ocupado())return;location.replace(location.pathname+'?v='+v+location.hash)}).catch(function(){})}
 ver();document.addEventListener('visibilitychange',function(){if(!document.hidden)ver()})})();</script><meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Barrigudinha"><meta name="theme-color" content="#FEEAE3">
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="barrigudinha.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
 <script>/* ponte Apps Script: lê a planilha e guarda o estado pelo servidor */
 /* só os dados vêm do Google; o painel em si mora aqui. Esta página não guarda nenhum dado nem o endereço */
 var CX={s:'XhTLgWSk+alMz0XPNhvHxQ==',i:'NJBJK0NLVdCIFLE3',d:'TJYI2u/ECzwzOHXLeC64ctwZ/Ufdb2JLHgMDR3ifWKYbfUOwDxm2XVEiMgpupMupvtbNUlSZJO4w8u7w1mzDj6wco9Ln+K2Jtkfv3Ya9pCi0ESWu8IGQjc9U'};
@@ -12,7 +12,10 @@ function abre(h){var u=function(x){return Uint8Array.from(atob(x),function(c){re
  return crypto.subtle.importKey('raw',E.encode(h),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u(CX.s),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt'])}).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:u(CX.i)},k,u(CX.d))}).then(function(r){return new TextDecoder().decode(r)})}
 
 var EX=(function(){var h=(location.hash||'').slice(1),ok=function(i){return /^[A-Za-z0-9_-]{40,120}$/.test(i)},g='';try{g=localStorage.getItem('barr_ex')||''}catch(e){}
- var volta=function(){setTimeout(function(){var m=document.getElementById('am');(m||document.body).textContent='Link incompleto. Abra pelo link completo que você recebeu.'},50)};
+ var volta=function(){setTimeout(function(){var m=document.getElementById('am');if(!m){document.body.textContent='Link incompleto. Abra pelo link completo que você recebeu.';return}
+  m.textContent='Cole aqui o link completo que você recebeu. É só na primeira vez.';if(document.getElementById('lkc'))return;
+  var c=document.createElement('input');c.id='lkc';c.placeholder='Link do painel';c.autocomplete='off';c.style.cssText='width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:2px solid #264BA3;padding:0 12px;font:700 16px Nunito,system-ui,sans-serif;background:#fff;color:#1D2A4D';
+  c.addEventListener('input',function(){var x=c.value.trim(),k=(x.split('#')[1]||x).trim();if(/^[A-Za-z0-9]{12}$/.test(k)){location.hash=k;location.reload()}});m.parentNode.insertBefore(c,m.nextSibling)},50)};
  var guarda=function(i){if(!ok(i))throw new Error('SEM_CODIGO');try{localStorage.setItem('barr_ex',i)}catch(e){}return i};
  if(ok(g))return Promise.resolve(g);
  var p=(h.length===12?abre(h):Promise.resolve(h)).then(guarda);p=p.catch(function(){volta();throw new Error('SEM_CODIGO')});p.catch(function(){});return p})();
@@ -67,7 +70,28 @@ function acesso(){
 var db={doc:function(p){return{get:function(){return run('exDocGet',p).then(function(r){return{exists:r!=null,data:function(){return JSON.parse(r)}}})},set:function(o){return run('exDocSet',p,JSON.stringify(o))},delete:function(){return run('exDocDel',p)}}},
 collection:function(c){return{get:function(){return run('exColGet',c).then(function(a){return{docs:a.map(function(s){return{data:function(){return JSON.parse(s)}}})}})}}}};
 var mcp={callTool:function(srv,tool,args){return run('exLer',args.range).then(function(v){return{payload:{values:v}}})}};
-window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='mcp'?mcp:null)}};})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='mcp'?mcp:null)}};})();</script><script>/* onesignal:managed v1 · avisos no celular. Só carrega quando a pessoa abre a engrenagem ou já ativou */
+(function(){var APP='0819e888-2b82-4d0d-a2f7-a18fa8e01fc6',OS=null,ini=false,falha=false,msg='';
+var lig=function(v){try{if(v===undefined)return localStorage.getItem('barr_ntf')==='1';v?localStorage.setItem('barr_ntf','1'):localStorage.removeItem('barr_ntf')}catch(e){return false}};
+var icone=function(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches},ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+function pinta(){var d=document.getElementById('ntfb');if(d)d.innerHTML=dentro()}
+function carrega(){if(ini||(ios&&!icone()))return;ini=true;window.OneSignalDeferred=window.OneSignalDeferred||[];
+ OneSignalDeferred.push(function(o){return o.init({appId:APP,serviceWorkerPath:'barrigudinha/push/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/barrigudinha/push/'},welcomeNotification:{title:'Barrigudinha',message:'Avisos ativados neste aparelho.'},notifyButton:{enable:false}}).then(function(){OS=o;
+   o.User.PushSubscription.addEventListener('change',function(){marca();pinta()});marca();pinta()}).catch(function(){falha=true;pinta()})});
+ var t=document.createElement('script');t.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';t.async=true;t.onerror=function(){falha=true;ini=false;pinta()};document.head.appendChild(t)}
+function ativo(){return !!(OS&&OS.Notifications.permission&&OS.User.PushSubscription.optedIn)}
+function marca(){if(!OS)return;var a=ativo();if(a){lig(true);if(window.ACLOG&&ACLOG.nome)try{OS.User.addTag('nome',String(ACLOG.nome))}catch(e){}}}
+function dentro(){var h='<div class="lb">Notificações no celular</div>',t=function(x){return '<div class="sub" style="font-size:12px;margin-top:6px">'+x+'</div>'};
+ if(ios&&!icone())return h+t('Abra pelo ícone da Barrigudinha na tela de início para ativar.');
+ if(falha)return h+t('Não consegui carregar as notificações. Confira a internet e abra de novo.');
+ if(!OS)return h+t('Carregando…');
+ if(!OS.Notifications.isPushSupported())return h+t('Este aparelho não aceita notificações por aqui. Adicione o painel à tela de início e abra pelo ícone.');
+ if(ativo())return h+'<div class="agr"><span>Ativadas neste aparelho</span><button class="btn s" onclick="ntfDes()">Desativar</button></div>';
+ return h+'<button class="btn" style="width:100%" onclick="ntfAt()">Ativar notificações</button>'+(msg?t(msg):'')}
+window.ntfBox=function(){carrega();return '<div id="ntfb" style="margin-top:6px">'+dentro()+'</div>'};
+window.ntfAt=function(){msg='';var p=OS.User.PushSubscription.optIn();Promise.resolve(p).then(function(){if(window.Notification&&Notification.permission==='denied')msg='As notificações estão bloqueadas. Libere nos Ajustes do celular, em Notificações, Barrigudinha.';marca();pinta()},function(){msg='Não deu certo. Tente de novo.';pinta()})};
+window.ntfDes=function(){Promise.resolve(OS.User.PushSubscription.optOut()).then(function(){lig(false);pinta()})};
+if(lig())window.addEventListener('load',function(){setTimeout(carrega,4000)})})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Barrigudinha · Executivo</title><meta name="claude:search" content="A Barrigudinha: financeiro, a pagar e a receber.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1386,7 +1410,7 @@ ${a.int?`<div class="row" style="gap:8px;margin-top:10px;align-items:center"><sp
 <div class="lb">Ao ligar o computador</div>
 <div class="sg" style="max-width:240px"><button class="${a.lig?'on':''}" onclick="S.ag.lig=true;S.ag.msg='Toque em Salvar para gravar.';draw()">Atualizar</button><button class="${a.lig?'':'on'}" onclick="S.ag.lig=false;S.ag.msg='Toque em Salvar para gravar.';draw()">Não</button></div>
 <button class="btn" style="margin-top:22px" onclick="agSalvar()">Salvar</button>
-<div class="sub" style="margin-top:10px;font-size:12px">${a.msg||'O computador da loja precisa estar ligado. Depois que os dados chegam, o painel se atualiza sozinho em poucos minutos.'}</div>`}${window.ACLOG?`<button onclick="set({upd:false});sairDaqui()" style="display:block;width:100%;height:44px;margin-top:18px;border-radius:12px;border:2px solid #D2394A;background:transparent;color:#D2394A;font-weight:800">Sair deste aparelho</button>`:''}</div></div>`}
+<div class="sub" style="margin-top:10px;font-size:12px">${a.msg||'O computador da loja precisa estar ligado. Depois que os dados chegam, o painel se atualiza sozinho em poucos minutos.'}</div>`}${window.ACLOG&&window.ntfBox&&S.gt==='upd'?ntfBox():''}${window.ACLOG?`<button onclick="set({upd:false});sairDaqui()" style="display:block;width:100%;height:44px;margin-top:18px;border-radius:12px;border:2px solid #D2394A;background:transparent;color:#D2394A;font-weight:800">Sair deste aparelho</button>`:''}</div></div>`}
 function agAbre(){set({upd:true,gt:'upd',pmsg:''});agLoad();agPoll()}
 function agAgora(){S.ag.msg='⏳ Enviando o pedido…';draw();google.script.run.withSuccessHandler(js=>{try{agApply(JSON.parse(js))}catch(e){}S.ag.msg='⏳ Pedido enviado. O computador começa em até 2 min; esta tela acompanha.';draw();agPoll()}).withFailureHandler(e=>{S.ag.msg='⚠️ '+(e&&e.message||e);draw()}).pedirAgora()}
 function agAdd(){const h=S.ag.nh;if(h&&!S.ag.hor.includes(h)){S.ag.hor.push(h);S.ag.hor.sort();S.ag.msg='Toque em Salvar para gravar.'}draw()}
