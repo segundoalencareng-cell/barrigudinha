@@ -16,7 +16,7 @@ button.b{background:transparent;color:#1a478d}label{display:flex;gap:8px;align-i
 <input id="n" name="username" placeholder="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off">
 <input id="s" name="password" type="password" placeholder="Senha (6 ou mais)" autocomplete="current-password">
 <label><input type="checkbox" id="v"> mostrar senha</label><label><input type="checkbox" id="k" checked> manter conectado neste aparelho</label>
-<button id="e" type="submit">Entrar</button><button id="c" type="button" class="b">Cadastrar</button></form></main>
+<button id="e" type="submit">Entrar</button><button id="c" type="button" class="b" hidden>Cadastrar</button></form></main>
 <script>
 (function(){
 var API='https://script.google.com/macros/s/AKfycbzji7uo2vJeACRQmtUvwei9GaeRcBMVYVDMDD74nIWANCzmaU9mzzolqpHrk_ZW0auPjw/exec';
@@ -27,7 +27,7 @@ function api(f,a,n){n=n||0;return fetch(API,{method:'POST',body:JSON.stringify({
   if(!j.ok){var x=new Error(j.err);x.final=1;throw x}if(j.r==='Painel Alencar no ar.')throw new Error('resposta inesperada do Google');return j.r
  }).catch(function(x){if(x.final||n>=2||f==='cadastrar')throw x;return new Promise(function(ok){setTimeout(ok,900*(n+1))}).then(function(){return api(f,a,n+1)})})}
 function bin(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-function login(msg){diz(msg||'Entre com usuário e senha. Primeira vez? Preencha e toque em Cadastrar.');$('g').hidden=true;$('f').hidden=false;$('e').disabled=$('c').disabled=false}
+function login(msg){diz(msg||'Entre com seu usuário e senha.');$('c').hidden=!/não há cadastro/.test(msg||'');$('g').hidden=true;$('f').hidden=false;$('e').disabled=$('c').disabled=false}
 /* cópia do painel no aparelho: abre na hora e busca a versão nova por trás (vale na próxima abertura) */
 function guardado(){try{return caches.open('alencar-app').then(function(c){return c.match('app.bin')}).then(function(r){return r?r.arrayBuffer():null},function(){return null})}catch(e){return Promise.resolve(null)}}
 function baixa(){return fetch('app.bin',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Painel não encontrado.');var c=r.clone();try{caches.open('alencar-app').then(function(k){return k.put('app.bin',c)}).catch(function(){})}catch(e){}return r.arrayBuffer()})}
@@ -36,11 +36,14 @@ function novidade(velho){fetch('app.bin',{cache:'no-cache'}).then(function(r){if
 function monta(t,cofre,buf){var d=new Uint8Array(buf);
  return crypto.subtle.importKey('raw',bin(cofre.chave),'AES-GCM',false,['decrypt']).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))}).then(function(p){
    var v=function(o){return JSON.stringify(o).replace(/</g,'\\u003c')};
-   var ini='<script>window.__API='+v(API)+';window.__TOK='+v(t)+';window.__NOMES='+v(cofre.nomes)+';<\/script>';
+   var ini='<script>window.__API='+v(API)+';window.__TOK='+v(t)+';window.__NOMES='+v(cofre.nomes||{})+';window.__EU='+v(cofre.eu||null)+';window.__BREC='+(cofre.brecT||'null')+';<\/script>';
    var h=new TextDecoder().decode(p).replace('<!--INICIO-->',function(){return ini});
    document.open();document.write(h);document.close()})}
 function lembra(c){try{if(localStorage.getItem('alTok'))localStorage.setItem('alCofre',JSON.stringify(c))}catch(e){}}
-function online(t){return Promise.all([api('abrir',[t]),baixa()]).then(function(x){lembra(x[0]);return monta(t,x[0],x[1])})}
+/* balanços anteriores chegam compactados */
+function abreBrec(c){if(!c.brec||c.brecT||!window.DecompressionStream){delete c.brec;return Promise.resolve(c)}
+ return new Response(new Blob([bin(c.brec)]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(x){var k=c.brec;c.brecT=x.replace(/</g,'\\u003c');c.brec=null;c.brecK=k.length;return c},function(){c.brec=null;return c})}
+function online(t){return Promise.all([api('abrir',[t]).then(abreBrec),baixa()]).then(function(x){lembra(x[0]);return monta(t,x[0],x[1])})}
 function falhou(e){if(e.message==='SAIU'){tira();login()}else login('Não abriu: '+e.message+' Toque em Entrar para tentar de novo.')}
 function abre(t){diz('Abrindo…');$('f').hidden=true;$('g').hidden=false;
  var cofre=null;try{cofre=JSON.parse(localStorage.getItem('alCofre'))}catch(e){}
@@ -48,7 +51,9 @@ function abre(t){diz('Abrindo…');$('f').hidden=true;$('g').hidden=false;
  guardado().then(function(buf){if(!buf)return online(t);
   return monta(t,cofre,buf).then(function(){
    novidade(buf);document.addEventListener('visibilitychange',function(){if(!document.hidden)novidade(buf)});
-   api('abrir',[t]).then(lembra,function(e){if(e.message==='SAIU'){tira();location.reload()}})
+   api('abrir',[t]).then(abreBrec).then(function(c){lembra(c);
+    /* mudou o que este usuário pode ver: limpa os dados guardados e abre de novo */
+    if(JSON.stringify(c.eu||null)!==JSON.stringify(cofre.eu||null)){var q=indexedDB.deleteDatabase('painel_alencar'),f=0,vai2=function(){if(!f){f=1;location.reload()}};q.onsuccess=q.onerror=q.onblocked=vai2;setTimeout(vai2,1500)}},function(e){if(e.message==='SAIU'){tira();location.reload()}})
   },function(){return online(t)})}).catch(falhou)}
 function vai(f){var n=$('n').value.trim(),s=$('s').value;if(n.length<2)return diz('Escreva o usuário.');if(s.length<6)return diz('A senha precisa de 6 ou mais caracteres.');
  diz('Aguarde…');$('g').hidden=false;$('e').disabled=$('c').disabled=true;
