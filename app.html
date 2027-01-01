@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='cff3cbe6',ult=0;
+<html lang="pt-BR"><head><meta charset="utf-8"><script>(function(){var V='884f07db',ult=0;
 function ocupado(){var a=document.activeElement,s=document.getElementById('as');if(s&&s.value)return true;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return !(a.id==='an'&&!a.value);try{return !!(FO&&FO.dirty)}catch(e){return false}}
 function ver(){if(Date.now()-ult<5000)return;ult=Date.now();fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===V||new URLSearchParams(location.search).get('v')===v||ocupado())return;location.replace(location.pathname+'?v='+v+location.hash)}).catch(function(){})}
 ver();document.addEventListener('visibilitychange',function(){if(!document.hidden)ver()})})();</script><meta property="og:type" content="website"><meta property="og:title" content="Barrigudinha · Painel"><meta property="og:description" content="Toque para abrir o painel da loja"><meta property="og:url" content="https://segundoalencareng-cell.github.io/barrigudinha/"><meta property="og:image" content="https://segundoalencareng-cell.github.io/barrigudinha/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
@@ -75,7 +75,11 @@ window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='mcp'?mcp:
 var lig=function(v){try{if(v===undefined)return localStorage.getItem('barr_ntf')==='1';v?localStorage.setItem('barr_ntf','1'):localStorage.removeItem('barr_ntf')}catch(e){return false}};
 var icone=function(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches},ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
 function pinta(){var d=document.getElementById('ntfb');if(d)d.innerHTML=dentro()}
-function carrega(){if(ini||(ios&&!icone()))return;ini=true;window.OneSignalDeferred=window.OneSignalDeferred||[];
+/* no iPhone o OneSignal desiste calado se a conta não tem o "Safari Web ID" (só o Safari antigo do Mac usa esse código).
+   completa o campo na configuração que ele baixa; o iPhone usa o Web Push padrão */
+function completa(){if(!ios||window.__osf)return;window.__osf=1;var f=window.fetch;window.fetch=function(u){var p=f.apply(this,arguments);if(String(u&&u.url||u).indexOf('/sync/'+APP+'/web')<0)return p;
+ return p.then(function(r){return r.clone().json().then(function(j){if(!j||!j.success||!j.config||j.config.safari_web_id)return r;j.config.safari_web_id='web.onesignal.auto.'+APP;return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}})},function(){return r})})}}
+function carrega(){if(ini||(ios&&!icone()))return;ini=true;completa();window.OneSignalDeferred=window.OneSignalDeferred||[];
  OneSignalDeferred.push(function(o){return o.init({appId:APP,serviceWorkerPath:'barrigudinha/push/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/barrigudinha/push/'},welcomeNotification:{title:'Barrigudinha',message:'Avisos ativados neste aparelho.'},notifyButton:{enable:false}}).then(function(){OS=o;
    o.User.PushSubscription.addEventListener('change',function(){marca();pinta()});marca();pinta()}).catch(function(){falha=true;pinta()})});
  var t=document.createElement('script');t.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';t.async=true;t.onerror=function(){falha=true;ini=false;pinta()};document.head.appendChild(t)}
@@ -99,7 +103,7 @@ window.ntfAt=function(){if(ocup)return;if(!window.Notification){msg='Este aparel
  Promise.race([Promise.resolve(ped),esp(60000).then(function(){return 'sem resposta'})]).then(function(r){
   if(r==='denied')return fim('As notificações estão bloqueadas. Abra Ajustes do iPhone > Notificações > Barrigudinha, permita e volte aqui.');
   if(r!=='granted')return fim('O celular não liberou o pedido ('+r+'). Feche o painel por completo, abra pelo ícone e tente de novo.');
-  return Promise.race([Promise.resolve(OS.Notifications.requestPermission()),esp(25000)]).then(function(){return OS.User.PushSubscription.optedIn?0:Promise.race([OS.User.PushSubscription.optIn(),esp(8000)])}).then(function(){var n=0,ve=function(){var p=OS.User.PushSubscription;return p.id&&p.token?true:++n>20?false:esp(500).then(ve)};return ve()}).then(function(ok){
+  return Promise.race([Promise.resolve(OS.Notifications.requestPermission()),esp(25000)]).then(function(){return esp(1500)}).then(function(){return OS.User.PushSubscription.optedIn?0:Promise.race([OS.User.PushSubscription.optIn(),esp(8000)])}).then(function(){var n=0,ve=function(){var p=OS.User.PushSubscription;return p.id&&p.token?true:++n>20?false:esp(500).then(ve)};return ve()}).then(function(ok){
    if(ok){rec=true;marca();return fim()}
    return diag().then(function(d){fim('Permissão liberada, mas o cadastro não terminou. Me mande um print desta mensagem:<br><b>'+[d].concat(erros.slice(-2)).join(' · ').replace(/[<>&]/g,'')+'</b>')})})
  }).catch(function(e){fim('Não deu certo. Me mande um print: <b>'+String(e&&e.message||e).slice(0,200).replace(/[<>&]/g,'')+'</b>')})};
